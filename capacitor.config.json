@@ -1,0 +1,12 @@
+{
+  "appId": "com.navis.zamlod",
+  "appName": "Zamlod",
+  "webDir": "www",
+  "server": {
+    "url": "https://zamlod-git-main-tulia-app.vercel.app",
+    "cleartext": false
+  },
+  "android": {
+    "backgroundColor": "#020617"
+  }
+}
