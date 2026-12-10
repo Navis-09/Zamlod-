@@ -5,7 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Zamlod</title>
 </head>
-<body style="background:#020617;color:#06b6d4;font-family:sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;">
-  <h2>Connecting to Zamlod Neural Engine...</h2>
+<body style="background:#020617;color:#e2e8f0;font-family:sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;margin:0;padding:24px;text-align:center;">
+  <h2 style="color:#06b6d4;margin-bottom:8px;">Zamlod</h2>
+  <p id="status" style="font-size:14px;opacity:0.85;">Connecting to Zamlod Neural Engine...</p>
+  <button onclick="location.replace('https://zamlod-git-main-tulia-app.vercel.app')" style="margin-top:16px;padding:10px 18px;border:0;border-radius:10px;background:#0891b2;color:#fff;font-weight:600;">
+    Open Zamlod
+  </button>
+  <script>
+    const target = "https://zamlod-git-main-tulia-app.vercel.app";
+    setTimeout(() => {
+      if (location.href !== target) {
+        window.location.replace(target);
+      }
+    }, 1200);
+  </script>
 </body>
 </html>
