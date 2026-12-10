@@ -35,18 +35,11 @@ jobs:
             const p = "android/app/src/main/AndroidManifest.xml";
             let xml = fs.readFileSync(p, "utf8");
             if (!xml.includes("android.permission.INTERNET")) {
-              xml = xml.replace("<manifest", "<manifest xmlns:tools=\"http://schemas.android.com/tools\"");
               xml = xml.replace(
                 "<application",
                 "<uses-permission android:name=\"android.permission.INTERNET\" />\n    <application"
               );
             }
-            xml = xml.replace(
-              /<application([^>]*)>/,
-              (m, attrs) => attrs.includes("android:usesCleartextTraffic")
-                ? m
-                : `${m.slice(0, -1)} android:usesCleartextTraffic="true">`
-            );
             fs.writeFileSync(p, xml);
           '
 
