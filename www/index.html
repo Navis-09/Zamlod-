@@ -154,7 +154,14 @@
   </div>
 
   <script>
-    const API_URL = "https://zamlod-git-main-tulia-app.vercel.app/api/chat";
+    // 1. Primary Production Domain (unprotected under Vercel Standard Protection)
+    // Verify this matches the exact Production domain shown under Deployments -> Domains on Vercel
+    const API_URL = "https://zamlod.vercel.app/api/chat";
+
+    // 2. Optional: Paste your Vercel "Protection Bypass for Automation" secret if All Deployments are locked
+    // Leave as "" when using an unprotected Production domain
+    const VERCEL_BYPASS_SECRET = "";
+
     const messagesEl = document.getElementById("messages");
     const formEl = document.getElementById("form");
     const inputEl = document.getElementById("input");
@@ -163,6 +170,17 @@
     const personaEl = document.getElementById("persona");
 
     let history = [];
+
+    function buildHeaders() {
+      const headers = {
+        "Content-Type": "application/json",
+        "Accept": "application/json"
+      };
+      if (VERCEL_BYPASS_SECRET && VERCEL_BYPASS_SECRET.trim() !== "") {
+        headers["x-vercel-protection-bypass"] = VERCEL_BYPASS_SECRET.trim();
+      }
+      return headers;
+    }
 
     function formatErr(err) {
       if (!err) return "Unknown error";
@@ -214,6 +232,7 @@
 
       try {
         const capHttp = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.CapacitorHttp;
+        const headers = buildHeaders();
         const payload = {
           contents: history,
           systemInstruction: personaEl.value
@@ -225,10 +244,7 @@
         if (capHttp) {
           const nativeRes = await capHttp.post({
             url: API_URL,
-            headers: {
-              "Content-Type": "application/json",
-              "Accept": "application/json"
-            },
+            headers,
             data: payload
           });
           status = nativeRes.status;
@@ -236,10 +252,7 @@
         } else {
           const res = await fetch(API_URL, {
             method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              "Accept": "application/json"
-            },
+            headers,
             body: JSON.stringify(payload)
           });
           status = res.status;
