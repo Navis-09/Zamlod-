@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zamlod — AI Assistant</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = { darkMode: "class" };
+  </script>
+  <style>
+    .prose pre {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 0.85rem;
+      border-radius: 0.5rem;
+      overflow-x: auto;
+      margin: 0.6rem 0;
+    }
+    .prose code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.85rem;
+    }
+    .prose p { margin-bottom: 0.5rem; }
+    .prose ul, .prose ol { margin-left: 1.25rem; margin-bottom: 0.5rem; list-style: revert; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 h-dvh flex flex-col overflow-hidden">
+  <header class="h-16 border-b border-slate-200 dark:border-slate-800 px-4 flex items-center justify-between bg-white/90 dark:bg-slate-900/90 backdrop-blur">
+    <div class="flex items-center gap-3">
+      <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-cyan-500 to-blue-600 flex items-center justify-center text-white font-bold">
+        Z
+      </div>
+      <div>
+        <h1 class="font-bold text-base leading-none">Zamlod</h1>
+        <span class="text-xs text-cyan-500">Zamlod Neural Engine</span>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <select id="personaSelect" class="text-xs bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-2 py-1.5">
+        <option value="default">Assistant</option>
+        <option value="coder">Architect</option>
+        <option value="writer">Writer</option>
+        <option value="concise">Concise</option>
+      </select>
+      <button id="themeToggle" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs">
+        Theme
+      </button>
+      <button id="clearChat" type="button" class="px-2.5 py-1.5 rounded-lg text-red-500 hover:bg-red-500/10 text-xs font-medium">
+        Clear
+      </button>
+    </div>
+  </header>
+
+  <main id="chatContainer" class="flex-1 overflow-y-auto px-4 py-5">
+    <div id="messagesList" class="max-w-3xl mx-auto space-y-5">
+      <div id="welcomeScreen" class="text-center py-10 space-y-3">
+        <div class="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-tr from-cyan-500 to-blue-600 flex items-center justify-center text-white text-2xl font-bold">
+          Z
+        </div>
+        <h2 class="text-xl font-bold">Welcome to Zamlod</h2>
+        <p class="text-sm text-slate-500 dark:text-slate-400">Zamlod Core is ready.</p>
+      </div>
+    </div>
+  </main>
+
+  <footer class="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3">
+    <form id="chatForm" class="max-w-3xl mx-auto flex items-end gap-2">
+      <textarea
+        id="userInput"
+        rows="1"
+        placeholder="Message Zamlod..."
+        class="flex-1 resize-none rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500 max-h-36"
+      ></textarea>
+      <button
+        id="sendBtn"
+        type="submit"
+        class="px-4 py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-sm font-medium disabled:opacity-50"
+      >
+        Send
+      </button>
+    </form>
+  </footer>
+
+  <script type="module" src="/main.js"></script>
+</body>
+</html>
