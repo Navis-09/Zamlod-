@@ -2,10 +2,6 @@
   "appId": "com.navis.zamlod",
   "appName": "Zamlod",
   "webDir": "www",
-  "server": {
-    "androidScheme": "https",
-    "cleartext": false
-  },
   "android": {
     "backgroundColor": "#020617"
   }
