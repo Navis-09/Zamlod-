@@ -4,7 +4,12 @@
   "webDir": "www",
   "server": {
     "url": "https://zamlod-git-main-tulia-app.vercel.app",
-    "cleartext": false
+    "androidScheme": "https",
+    "cleartext": false,
+    "allowNavigation": [
+      "*.vercel.app",
+      "zamlod-git-main-tulia-app.vercel.app"
+    ]
   },
   "android": {
     "backgroundColor": "#020617"
