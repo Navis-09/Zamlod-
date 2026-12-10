@@ -186,7 +186,7 @@
   </div>
 
   <script>
-    const API_URL = "https://zamlod-git-main-tulia-app.vercel.app/api/chat";
+    const API_URL = "https://zamlod.vercel.app/api/chat";
     const PROFILE_KEY = "zamlod_user_profile_v1";
 
     const messagesEl = document.getElementById("messages");
@@ -357,6 +357,62 @@
       return err.message || err.error || JSON.stringify(err);
     }
 
+    async function postWithTimeout(url, headers, payload, timeoutMs = 25000) {
+      const capHttp = window.Capacitor?.Plugins?.CapacitorHttp;
+
+      const raceTimeout = (promise) =>
+        Promise.race([
+          promise,
+          new Promise((_, reject) =>
+            setTimeout(() => reject(new Error(`Request timed out after ${timeoutMs / 1000}s`)), timeoutMs)
+          )
+        ]);
+
+      if (capHttp) {
+        const nativeRes = await raceTimeout(
+          capHttp.post({
+            url,
+            headers,
+            data: payload,
+            connectTimeout: timeoutMs,
+            readTimeout: timeoutMs
+          })
+        );
+        let data = nativeRes.data;
+        if (typeof data === "string") {
+          try {
+            data = JSON.parse(data);
+          } catch {
+            data = { error: data };
+          }
+        }
+        return { status: nativeRes.status, data };
+      }
+
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        const res = await fetch(url, {
+          method: "POST",
+          headers,
+          body: JSON.stringify(payload),
+          signal: controller.signal
+        });
+        const raw = await res.text();
+        let data = {};
+        if (raw) {
+          try {
+            data = JSON.parse(raw);
+          } catch {
+            data = { error: raw };
+          }
+        }
+        return { status: res.status, data };
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
     saveAuthBtn.addEventListener("click", () => {
       const name = nameInput.value.trim();
       if (!name) return;
@@ -420,35 +476,18 @@
       const replyTarget = addMsg("bot", "Thinking...", true);
 
       try {
-        const capHttp = window.Capacitor?.Plugins?.CapacitorHttp;
         const payload = {
           contents: history,
           systemInstruction: personaEl.value,
           clientContext: getClientContext(),
-          userProfile: profile ? { name: profile.name, hasCode: Boolean(profile.code) } : null
+          userProfile: profile ? { name: profile.name, accessCode: profile.code || "" } : null
         };
 
-        let status = 0;
-        let data = null;
-
-        if (capHttp) {
-          const nativeRes = await capHttp.post({
-            url: API_URL,
-            headers: { "Content-Type": "application/json", "Accept": "application/json" },
-            data: payload
-          });
-          status = nativeRes.status;
-          data = typeof nativeRes.data === "string" ? JSON.parse(nativeRes.data) : nativeRes.data;
-        } else {
-          const res = await fetch(API_URL, {
-            method: "POST",
-            headers: { "Content-Type": "application/json", "Accept": "application/json" },
-            body: JSON.stringify(payload)
-          });
-          status = res.status;
-          const raw = await res.text();
-          data = JSON.parse(raw);
-        }
+        const { status, data } = await postWithTimeout(
+          API_URL,
+          { "Content-Type": "application/json", "Accept": "application/json" },
+          payload
+        );
 
         if (status < 200 || status >= 300) {
           throw new Error(formatErr(data?.error || data) || ("HTTP " + status));
@@ -459,7 +498,7 @@
         renderBotContent(replyTarget.el, reply);
         history.push({ role: "model", parts: [{ text: reply }] });
       } catch (err) {
-        replyTarget.el.textContent = "Error: " + formatErr(err);
+        replyTarget.el.textContent = "Error (" + API_URL + "): " + formatErr(err);
       } finally {
         sendBtn.disabled = false;
         messagesEl.scrollTop = messagesEl.scrollHeight;
