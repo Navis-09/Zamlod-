@@ -14,107 +14,104 @@
       color: #e2e8f0;
       font-family: system-ui, -apple-system, sans-serif;
     }
-    .app {
-      display: flex;
-      flex-direction: column;
-      height: 100dvh;
-    }
+    .app { display: flex; flex-direction: column; height: 100dvh; }
     header {
-      height: 60px;
-      padding: 0 16px;
+      min-height: 60px;
+      padding: 8px 12px;
       border-bottom: 1px solid #1e293b;
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
       background: #0f172a;
+      flex-wrap: wrap;
     }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
+    .brand { display: flex; align-items: center; gap: 10px; }
     .logo {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
+      width: 34px; height: 34px; border-radius: 10px;
       background: linear-gradient(135deg, #06b6d4, #2563eb);
-      color: #fff;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      color: #fff; font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
     }
-    .title { font-weight: 700; font-size: 16px; line-height: 1.1; }
+    .title { font-weight: 700; font-size: 15px; line-height: 1.1; }
     .sub { font-size: 11px; color: #22d3ee; }
-    select, button {
+    .controls { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    select, button, input, textarea {
       border-radius: 10px;
       border: 1px solid #334155;
       background: #1e293b;
       color: #f8fafc;
-      padding: 7px 10px;
-      font-size: 12px;
-    }
-    main {
-      flex: 1;
-      overflow-y: auto;
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-    .msg {
-      max-width: 86%;
-      padding: 11px 14px;
-      border-radius: 14px;
-      font-size: 14px;
-      line-height: 1.45;
-      white-space: pre-wrap;
-      word-break: break-word;
-    }
-    .user {
-      align-self: flex-end;
-      background: #0891b2;
-      color: #fff;
-      border-bottom-right-radius: 4px;
-    }
-    .bot {
-      align-self: flex-start;
-      background: #0f172a;
-      border: 1px solid #1e293b;
-      border-bottom-left-radius: 4px;
-    }
-    .bot-label {
-      font-size: 10px;
-      font-weight: 700;
-      color: #22d3ee;
-      margin-bottom: 4px;
-      letter-spacing: 0.06em;
-    }
-    footer {
-      padding: 12px;
-      border-top: 1px solid #1e293b;
-      background: #0f172a;
-      display: flex;
-      gap: 8px;
-    }
-    textarea {
-      flex: 1;
-      resize: none;
-      border-radius: 12px;
-      border: 1px solid #334155;
-      background: #020617;
-      color: #f8fafc;
-      padding: 10px 12px;
-      font-size: 14px;
-      max-height: 120px;
       font-family: inherit;
     }
-    .send {
-      background: #0891b2;
-      border: none;
-      font-weight: 600;
-      padding: 0 16px;
+    select, button { padding: 6px 10px; font-size: 12px; cursor: pointer; }
+    main {
+      flex: 1; overflow-y: auto; padding: 14px;
+      display: flex; flex-direction: column; gap: 12px;
     }
+    .msg {
+      max-width: 92%; padding: 11px 14px; border-radius: 14px;
+      font-size: 14px; line-height: 1.5; word-break: break-word;
+    }
+    .user {
+      align-self: flex-end; background: #0891b2; color: #fff;
+      border-bottom-right-radius: 4px; white-space: pre-wrap;
+    }
+    .bot {
+      align-self: flex-start; background: #0f172a;
+      border: 1px solid #1e293b; border-bottom-left-radius: 4px;
+    }
+    .bot-label {
+      font-size: 10px; font-weight: 700; color: #22d3ee;
+      margin-bottom: 6px; letter-spacing: 0.06em;
+    }
+    .code-card {
+      margin: 8px 0; border: 1px solid #334155; border-radius: 10px;
+      overflow: hidden; background: #020617;
+    }
+    .code-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 6px 10px; background: #1e293b; font-size: 11px; color: #94a3b8;
+    }
+    .code-actions { display: flex; gap: 6px; }
+    .code-actions button { padding: 3px 8px; font-size: 11px; }
+    pre {
+      margin: 0; padding: 10px; overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px;
+    }
+    footer {
+      padding: 10px 12px; border-top: 1px solid #1e293b;
+      background: #0f172a; display: flex; gap: 8px;
+    }
+    textarea.chat-input {
+      flex: 1; resize: none; background: #020617;
+      padding: 10px 12px; font-size: 14px; max-height: 120px;
+    }
+    .send { background: #0891b2; border: none; font-weight: 600; padding: 0 16px; }
+
+    /* Sign-in & Preview overlays */
+    .overlay {
+      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.92);
+      display: none; align-items: center; justify-content: center;
+      padding: 16px; z-index: 50;
+    }
+    .overlay.open { display: flex; }
+    .panel {
+      width: 100%; max-width: 520px; max-height: 90dvh;
+      background: #0f172a; border: 1px solid #334155; border-radius: 16px;
+      padding: 18px; display: flex; flex-direction: column; gap: 12px; overflow: auto;
+    }
+    .panel.wide { max-width: 900px; height: 82dvh; }
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field label { font-size: 12px; color: #94a3b8; }
+    .field input, .lab-editor {
+      padding: 10px 12px; font-size: 14px; background: #020617;
+    }
+    .lab-editor { min-height: 170px; font-family: ui-monospace, monospace; font-size: 12px; }
+    iframe.preview-frame {
+      flex: 1; width: 100%; border: 1px solid #334155;
+      border-radius: 10px; background: #ffffff;
+    }
+    .row-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
   </style>
 </head>
 <body>
@@ -124,43 +121,73 @@
         <div class="logo">Z</div>
         <div>
           <div class="title">Zamlod</div>
-          <div class="sub">Zamlod Neural Engine</div>
+          <div class="sub" id="userBadge">Guest Session</div>
         </div>
       </div>
-      <div style="display:flex;gap:6px;">
+      <div class="controls">
         <select id="persona">
           <option value="You are Zamlod, a helpful, concise, and intelligent AI assistant.">Assistant</option>
           <option value="You are Zamlod, a senior software architect. Return clean code with brief explanations.">Architect</option>
           <option value="You are Zamlod, a creative writer with vivid prose.">Writer</option>
           <option value="You are Zamlod. Keep replies short and direct.">Concise</option>
         </select>
+        <button id="labBtn" type="button">Code Lab</button>
+        <button id="profileBtn" type="button">Sign In</button>
         <button id="clearBtn" type="button">Clear</button>
       </div>
     </header>
 
-    <main id="messages">
-      <div class="msg bot">
-        <div class="bot-label">ZAMLOD</div>
-        Ready inside the Zamlod app. Type a message below.
-      </div>
-    </main>
+    <main id="messages"></main>
 
     <form id="form">
       <footer>
-        <textarea id="input" rows="1" placeholder="Message Zamlod..."></textarea>
+        <textarea id="input" class="chat-input" rows="1" placeholder="Message Zamlod..."></textarea>
         <button class="send" type="submit" id="sendBtn">Send</button>
       </footer>
     </form>
   </div>
 
-  <script>
-    // 1. Primary Production Domain (unprotected under Vercel Standard Protection)
-    // Verify this matches the exact Production domain shown under Deployments -> Domains on Vercel
-    const API_URL = "https://zamlod.vercel.app/api/chat";
+  <!-- Sign-In Modal -->
+  <div class="overlay" id="authModal">
+    <div class="panel">
+      <div class="row-between">
+        <strong>Sign In to Zamlod</strong>
+        <button type="button" id="closeAuthBtn">Close</button>
+      </div>
+      <div class="field">
+        <label for="nameInput">Display Name / Title</label>
+        <input id="nameInput" type="text" placeholder="e.g. Fleet Admiral Sir Navis" required />
+      </div>
+      <div class="field">
+        <label for="codeInput">Access Code / Passcode (optional local lock)</label>
+        <input id="codeInput" type="password" placeholder="e.g. NAVIS-01" />
+      </div>
+      <div class="controls" style="justify-content:flex-end;">
+        <button type="button" id="signOutBtn">Sign Out</button>
+        <button type="button" id="saveAuthBtn" class="send">Save & Continue</button>
+      </div>
+    </div>
+  </div>
 
-    // 2. Optional: Paste your Vercel "Protection Bypass for Automation" secret if All Deployments are locked
-    // Leave as "" when using an unprotected Production domain
-    const VERCEL_BYPASS_SECRET = "";
+  <!-- Code Preview Modal -->
+  <div class="overlay" id="previewModal">
+    <div class="panel wide">
+      <div class="row-between">
+        <strong id="previewTitle">Live Code Preview</strong>
+        <div class="controls">
+          <button type="button" id="toggleEditorBtn">Edit Code</button>
+          <button type="button" id="runPreviewBtn" class="send">Run</button>
+          <button type="button" id="closePreviewBtn">Close</button>
+        </div>
+      </div>
+      <textarea id="previewEditor" class="lab-editor" style="display:none;"></textarea>
+      <iframe id="previewFrame" class="preview-frame" sandbox="allow-scripts"></iframe>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = "https://zamlod-git-main-tulia-app.vercel.app/api/chat";
+    const PROFILE_KEY = "zamlod_user_profile_v1";
 
     const messagesEl = document.getElementById("messages");
     const formEl = document.getElementById("form");
@@ -168,29 +195,122 @@
     const sendBtn = document.getElementById("sendBtn");
     const clearBtn = document.getElementById("clearBtn");
     const personaEl = document.getElementById("persona");
+    const userBadgeEl = document.getElementById("userBadge");
+
+    const authModal = document.getElementById("authModal");
+    const profileBtn = document.getElementById("profileBtn");
+    const closeAuthBtn = document.getElementById("closeAuthBtn");
+    const saveAuthBtn = document.getElementById("saveAuthBtn");
+    const signOutBtn = document.getElementById("signOutBtn");
+    const nameInput = document.getElementById("nameInput");
+    const codeInput = document.getElementById("codeInput");
+
+    const labBtn = document.getElementById("labBtn");
+    const previewModal = document.getElementById("previewModal");
+    const previewTitle = document.getElementById("previewTitle");
+    const previewEditor = document.getElementById("previewEditor");
+    const previewFrame = document.getElementById("previewFrame");
+    const toggleEditorBtn = document.getElementById("toggleEditorBtn");
+    const runPreviewBtn = document.getElementById("runPreviewBtn");
+    const closePreviewBtn = document.getElementById("closePreviewBtn");
 
     let history = [];
+    let profile = loadProfile();
 
-    function buildHeaders() {
-      const headers = {
-        "Content-Type": "application/json",
-        "Accept": "application/json"
-      };
-      if (VERCEL_BYPASS_SECRET && VERCEL_BYPASS_SECRET.trim() !== "") {
-        headers["x-vercel-protection-bypass"] = VERCEL_BYPASS_SECRET.trim();
+    function loadProfile() {
+      try {
+        return JSON.parse(localStorage.getItem(PROFILE_KEY) || "null");
+      } catch {
+        return null;
       }
-      return headers;
     }
 
-    function formatErr(err) {
-      if (!err) return "Unknown error";
-      if (typeof err === "string") return err;
-      if (typeof err.message === "string" && err.message) return err.message;
-      if (typeof err.error === "string" && err.error) return err.error;
-      try {
-        return JSON.stringify(err);
-      } catch {
-        return String(err);
+    function saveProfile(next) {
+      localStorage.setItem(PROFILE_KEY, JSON.stringify(next));
+      profile = next;
+      syncAuthUI();
+    }
+
+    function syncAuthUI() {
+      if (profile?.name) {
+        userBadgeEl.textContent = profile.code ? `${profile.name} • Locked` : profile.name;
+        profileBtn.textContent = "Account";
+      } else {
+        userBadgeEl.textContent = "Guest Session";
+        profileBtn.textContent = "Sign In";
+      }
+    }
+
+    function openAuthModal(force = false) {
+      nameInput.value = profile?.name || "";
+      codeInput.value = profile?.code || "";
+      closeAuthBtn.style.display = force ? "none" : "inline-block";
+      authModal.classList.add("open");
+    }
+
+    function buildPreviewHtml(code, lang = "html") {
+      const lower = (lang || "").toLowerCase();
+      if (lower === "css") {
+        return `<!doctype html><html><head><style>${code}</style></head><body><div style="padding:24px;font-family:sans-serif;">CSS Preview Active</div></body></html>`;
+      }
+      if (lower === "js" || lower === "javascript") {
+        return `<!doctype html><html><body style="font-family:sans-serif;padding:16px;"><div id="app"></div><script>${code}<\/script></body></html>`;
+      }
+      return code;
+    }
+
+    function openPreview(code, lang = "html", title = "Live Code Preview") {
+      previewTitle.textContent = title;
+      previewEditor.value = code;
+      previewEditor.dataset.lang = lang;
+      previewEditor.style.display = "none";
+      toggleEditorBtn.textContent = "Edit Code";
+      previewFrame.srcdoc = buildPreviewHtml(code, lang);
+      previewModal.classList.add("open");
+    }
+
+    function renderBotContent(container, rawText) {
+      const parts = rawText.split(/```([a-zA-Z0-9_-]*)\n([\s\S]*?)```/g);
+      for (let i = 0; i < parts.length; i += 3) {
+        const textChunk = parts[i];
+        if (textChunk && textChunk.trim()) {
+          const p = document.createElement("div");
+          p.style.whiteSpace = "pre-wrap";
+          p.textContent = textChunk.trim();
+          container.appendChild(p);
+        }
+        const lang = parts[i + 1];
+        const code = parts[i + 2];
+        if (code !== undefined) {
+          const card = document.createElement("div");
+          card.className = "code-card";
+
+          const bar = document.createElement("div");
+          bar.className = "code-bar";
+          bar.innerHTML = `<span>${lang || "code"}</span>`;
+
+          const actions = document.createElement("div");
+          actions.className = "code-actions";
+
+          const copyBtn = document.createElement("button");
+          copyBtn.type = "button";
+          copyBtn.textContent = "Copy";
+          copyBtn.onclick = () => navigator.clipboard?.writeText(code).catch(() => {});
+
+          const previewBtn = document.createElement("button");
+          previewBtn.type = "button";
+          previewBtn.textContent = "Preview";
+          previewBtn.onclick = () => openPreview(code, lang, `Preview (${lang || "html"})`);
+
+          actions.append(copyBtn, previewBtn);
+          bar.appendChild(actions);
+
+          const pre = document.createElement("pre");
+          pre.textContent = code.trimEnd();
+
+          card.append(bar, pre);
+          container.appendChild(card);
+        }
       }
     }
 
@@ -202,19 +322,88 @@
         label.className = "bot-label";
         label.textContent = "ZAMLOD";
         div.appendChild(label);
+        const body = document.createElement("div");
+        renderBotContent(body, text);
+        div.appendChild(body);
+        messagesEl.appendChild(div);
+        messagesEl.scrollTop = messagesEl.scrollHeight;
+        return { el: body, isBot: true };
       }
-      const body = document.createElement("span");
-      body.textContent = text;
-      div.appendChild(body);
+      div.textContent = text;
       messagesEl.appendChild(div);
       messagesEl.scrollTop = messagesEl.scrollHeight;
-      return body;
+      return { el: div, isBot: false };
     }
+
+    function getClientContext() {
+      const now = new Date();
+      return {
+        localDateTime: now.toLocaleString("en-KE", {
+          weekday: "long",
+          year: "numeric",
+          month: "long",
+          day: "numeric",
+          hour: "2-digit",
+          minute: "2-digit",
+          hour12: true
+        }),
+        timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC"
+      };
+    }
+
+    function formatErr(err) {
+      if (!err) return "Unknown error";
+      if (typeof err === "string") return err;
+      return err.message || err.error || JSON.stringify(err);
+    }
+
+    saveAuthBtn.addEventListener("click", () => {
+      const name = nameInput.value.trim();
+      if (!name) return;
+      saveProfile({ name, code: codeInput.value.trim() });
+      authModal.classList.remove("open");
+    });
+
+    signOutBtn.addEventListener("click", () => {
+      localStorage.removeItem(PROFILE_KEY);
+      profile = null;
+      history = [];
+      syncAuthUI();
+      openAuthModal(true);
+    });
+
+    profileBtn.addEventListener("click", () => openAuthModal(false));
+    closeAuthBtn.addEventListener("click", () => authModal.classList.remove("open"));
+
+    labBtn.addEventListener("click", () => {
+      openPreview(
+        `<!doctype html><html><body style="font-family:sans-serif;background:#0f172a;color:#f8fafc;padding:24px;"><h2>Zamlod Code Lab</h2><p>Edit code and hit Run.</p></body></html>`,
+        "html",
+        "Zamlod Code Lab"
+      );
+      previewEditor.style.display = "block";
+      toggleEditorBtn.textContent = "Hide Code";
+    });
+
+    toggleEditorBtn.addEventListener("click", () => {
+      const hidden = previewEditor.style.display === "none";
+      previewEditor.style.display = hidden ? "block" : "none";
+      toggleEditorBtn.textContent = hidden ? "Hide Code" : "Edit Code";
+    });
+
+    runPreviewBtn.addEventListener("click", () => {
+      previewFrame.srcdoc = buildPreviewHtml(previewEditor.value, previewEditor.dataset.lang || "html");
+    });
+
+    closePreviewBtn.addEventListener("click", () => previewModal.classList.remove("open"));
 
     clearBtn.addEventListener("click", () => {
       history = [];
       messagesEl.innerHTML = "";
-      addMsg("model", "Ready inside the Zamlod app. Type a message below.", true);
+      const greeting = profile?.name
+        ? `Ready, ${profile.name}. Ask me anything or request runnable code.`
+        : "Ready inside the Zamlod app. Type a message below.";
+      addMsg("bot", greeting, true);
     });
 
     formEl.addEventListener("submit", async (e) => {
@@ -228,14 +417,15 @@
       addMsg("user", text, false);
       history.push({ role: "user", parts: [{ text }] });
 
-      const replyEl = addMsg("model", "Thinking...", true);
+      const replyTarget = addMsg("bot", "Thinking...", true);
 
       try {
-        const capHttp = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.CapacitorHttp;
-        const headers = buildHeaders();
+        const capHttp = window.Capacitor?.Plugins?.CapacitorHttp;
         const payload = {
           contents: history,
-          systemInstruction: personaEl.value
+          systemInstruction: personaEl.value,
+          clientContext: getClientContext(),
+          userProfile: profile ? { name: profile.name, hasCode: Boolean(profile.code) } : null
         };
 
         let status = 0;
@@ -244,7 +434,7 @@
         if (capHttp) {
           const nativeRes = await capHttp.post({
             url: API_URL,
-            headers,
+            headers: { "Content-Type": "application/json", "Accept": "application/json" },
             data: payload
           });
           status = nativeRes.status;
@@ -252,32 +442,33 @@
         } else {
           const res = await fetch(API_URL, {
             method: "POST",
-            headers,
+            headers: { "Content-Type": "application/json", "Accept": "application/json" },
             body: JSON.stringify(payload)
           });
           status = res.status;
           const raw = await res.text();
-          try {
-            data = JSON.parse(raw);
-          } catch {
-            throw new Error("HTTP " + status + ": " + raw.slice(0, 160));
-          }
+          data = JSON.parse(raw);
         }
 
         if (status < 200 || status >= 300) {
-          throw new Error(formatErr(data && data.error ? data.error : data) || ("HTTP " + status));
+          throw new Error(formatErr(data?.error || data) || ("HTTP " + status));
         }
 
-        const reply = (data && data.text) || "";
-        replyEl.textContent = reply;
+        const reply = data?.text || "";
+        replyTarget.el.innerHTML = "";
+        renderBotContent(replyTarget.el, reply);
         history.push({ role: "model", parts: [{ text: reply }] });
       } catch (err) {
-        replyEl.textContent = "Error (" + API_URL + "): " + formatErr(err);
+        replyTarget.el.textContent = "Error: " + formatErr(err);
       } finally {
         sendBtn.disabled = false;
         messagesEl.scrollTop = messagesEl.scrollHeight;
       }
     });
+
+    syncAuthUI();
+    clearBtn.click();
+    if (!profile?.name) openAuthModal(true);
   </script>
 </body>
 </html>
