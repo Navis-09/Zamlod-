@@ -164,6 +164,18 @@
 
     let history = [];
 
+    function formatErr(err) {
+      if (!err) return "Unknown error";
+      if (typeof err === "string") return err;
+      if (typeof err.message === "string" && err.message) return err.message;
+      if (typeof err.error === "string" && err.error) return err.error;
+      try {
+        return JSON.stringify(err);
+      } catch {
+        return String(err);
+      }
+    }
+
     function addMsg(role, text, isBot = false) {
       const div = document.createElement("div");
       div.className = "msg " + (role === "user" ? "user" : "bot");
@@ -201,33 +213,53 @@
       const replyEl = addMsg("model", "Thinking...", true);
 
       try {
-        const res = await fetch(API_URL, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "Accept": "application/json"
-          },
-          body: JSON.stringify({
-            contents: history,
-            systemInstruction: personaEl.value
-          })
-        });
+        const capHttp = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.CapacitorHttp;
+        const payload = {
+          contents: history,
+          systemInstruction: personaEl.value
+        };
 
-        const raw = await res.text();
-        let data;
-        try {
-          data = JSON.parse(raw);
-        } catch {
-          throw new Error("HTTP " + res.status + ": " + raw.slice(0, 120));
+        let status = 0;
+        let data = null;
+
+        if (capHttp) {
+          const nativeRes = await capHttp.post({
+            url: API_URL,
+            headers: {
+              "Content-Type": "application/json",
+              "Accept": "application/json"
+            },
+            data: payload
+          });
+          status = nativeRes.status;
+          data = typeof nativeRes.data === "string" ? JSON.parse(nativeRes.data) : nativeRes.data;
+        } else {
+          const res = await fetch(API_URL, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "Accept": "application/json"
+            },
+            body: JSON.stringify(payload)
+          });
+          status = res.status;
+          const raw = await res.text();
+          try {
+            data = JSON.parse(raw);
+          } catch {
+            throw new Error("HTTP " + status + ": " + raw.slice(0, 160));
+          }
         }
 
-        if (!res.ok) throw new Error(data.error || ("HTTP " + res.status));
+        if (status < 200 || status >= 300) {
+          throw new Error(formatErr(data && data.error ? data.error : data) || ("HTTP " + status));
+        }
 
-        const reply = data.text || "";
+        const reply = (data && data.text) || "";
         replyEl.textContent = reply;
         history.push({ role: "model", parts: [{ text: reply }] });
       } catch (err) {
-        replyEl.textContent = "Error (" + API_URL + "): " + (err && err.message ? err.message : String(err));
+        replyEl.textContent = "Error (" + API_URL + "): " + formatErr(err);
       } finally {
         sendBtn.disabled = false;
         messagesEl.scrollTop = messagesEl.scrollHeight;
