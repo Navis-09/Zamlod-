@@ -64,6 +64,17 @@
       font-size: 10px; font-weight: 700; color: #22d3ee;
       margin-bottom: 6px; letter-spacing: 0.06em;
     }
+    .media-wrap {
+      display: flex; flex-direction: column; gap: 8px; margin-top: 4px;
+    }
+    .media-wrap img, .media-wrap video {
+      width: 100%; max-width: 420px; border-radius: 10px;
+      border: 1px solid #334155; background: #020617; display: block;
+    }
+    .media-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; font-size: 11px; color: #94a3b8;
+    }
     .code-card {
       margin: 8px 0; border: 1px solid #334155; border-radius: 10px;
       overflow: hidden; background: #020617;
@@ -78,10 +89,25 @@
       margin: 0; padding: 10px; overflow-x: auto;
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px;
     }
-    footer {
-      padding: 10px 12px; border-top: 1px solid #1e293b;
-      background: #0f172a; display: flex; gap: 8px;
+    .composer-wrap {
+      border-top: 1px solid #1e293b;
+      background: #0f172a;
+      padding: 8px 12px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
     }
+    .mode-strip {
+      display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+    }
+    .mode-pill {
+      padding: 4px 10px; font-size: 11px; border-radius: 999px;
+      background: #020617; border: 1px solid #334155; color: #94a3b8;
+    }
+    .mode-pill.active {
+      background: #0891b2; border-color: #22d3ee; color: #fff; font-weight: 600;
+    }
+    .input-row { display: flex; gap: 8px; }
     textarea.chat-input {
       flex: 1; resize: none; background: #020617;
       padding: 10px 12px; font-size: 14px; max-height: 120px;
@@ -139,11 +165,21 @@
 
     <main id="messages"></main>
 
-    <form id="form">
-      <footer>
+    <form id="form" class="composer-wrap">
+      <div class="mode-strip">
+        <button type="button" class="mode-pill active" data-mode="chat">Chat</button>
+        <button type="button" class="mode-pill" data-mode="image">Image</button>
+        <button type="button" class="mode-pill" data-mode="video">Video</button>
+        <select id="aspectSelect" style="margin-left:auto;padding:4px 8px;font-size:11px;display:none;">
+          <option value="1:1">1:1 Square</option>
+          <option value="16:9">16:9 Wide</option>
+          <option value="9:16">9:16 Vertical</option>
+        </select>
+      </div>
+      <div class="input-row">
         <textarea id="input" class="chat-input" rows="1" placeholder="Message Zamlod..."></textarea>
         <button class="send" type="submit" id="sendBtn">Send</button>
-      </footer>
+      </div>
     </form>
   </div>
 
@@ -186,7 +222,8 @@
   </div>
 
   <script>
-    const API_URL = "https://zamlod.vercel.app/api/chat";
+    const CHAT_API_URL = "https://zamlod.vercel.app/api/chat";
+    const MEDIA_API_URL = "https://zamlod.vercel.app/api/media";
     const PROFILE_KEY = "zamlod_user_profile_v1";
 
     const messagesEl = document.getElementById("messages");
@@ -196,6 +233,8 @@
     const clearBtn = document.getElementById("clearBtn");
     const personaEl = document.getElementById("persona");
     const userBadgeEl = document.getElementById("userBadge");
+    const aspectSelect = document.getElementById("aspectSelect");
+    const modePills = document.querySelectorAll(".mode-pill");
 
     const authModal = document.getElementById("authModal");
     const profileBtn = document.getElementById("profileBtn");
@@ -216,6 +255,27 @@
 
     let history = [];
     let profile = loadProfile();
+    let activeMode = "chat";
+
+    modePills.forEach((pill) => {
+      pill.addEventListener("click", () => {
+        modePills.forEach((p) => p.classList.remove("active"));
+        pill.classList.add("active");
+        activeMode = pill.dataset.mode;
+
+        if (activeMode === "chat") {
+          aspectSelect.style.display = "none";
+          inputEl.placeholder = "Message Zamlod...";
+        } else if (activeMode === "image") {
+          aspectSelect.style.display = "inline-block";
+          inputEl.placeholder = "Describe the image to generate...";
+        } else {
+          aspectSelect.style.display = "inline-block";
+          if (aspectSelect.value === "1:1") aspectSelect.value = "16:9";
+          inputEl.placeholder = "Describe the video scene to generate...";
+        }
+      });
+    });
 
     function loadProfile() {
       try {
@@ -267,6 +327,53 @@
       toggleEditorBtn.textContent = "Edit Code";
       previewFrame.srcdoc = buildPreviewHtml(code, lang);
       previewModal.classList.add("open");
+    }
+
+    function downloadDataUrl(dataUrl, filename) {
+      const a = document.createElement("a");
+      a.href = dataUrl;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    }
+
+    function renderGeneratedMedia(container, { kind, mimeType, base64, prompt }) {
+      const dataUrl = `data:${mimeType};base64,${base64}`;
+      const wrap = document.createElement("div");
+      wrap.className = "media-wrap";
+
+      if (kind === "video") {
+        const video = document.createElement("video");
+        video.src = dataUrl;
+        video.controls = true;
+        video.playsInline = true;
+        video.loop = true;
+        wrap.appendChild(video);
+      } else {
+        const img = document.createElement("img");
+        img.src = dataUrl;
+        img.alt = prompt || "Generated image";
+        wrap.appendChild(img);
+      }
+
+      const bar = document.createElement("div");
+      bar.className = "media-bar";
+      const label = document.createElement("span");
+      label.textContent = kind === "video" ? "Zamlod Video" : "Zamlod Studio Image";
+
+      const dlBtn = document.createElement("button");
+      dlBtn.type = "button";
+      dlBtn.textContent = "Download";
+      dlBtn.onclick = () => {
+        const ext = kind === "video" ? "mp4" : "png";
+        downloadDataUrl(dataUrl, `zamlod-${Date.now()}.${ext}`);
+      };
+
+      bar.append(label, dlBtn);
+      wrap.appendChild(bar);
+      container.innerHTML = "";
+      container.appendChild(wrap);
     }
 
     function renderBotContent(container, rawText) {
@@ -357,7 +464,7 @@
       return err.message || err.error || JSON.stringify(err);
     }
 
-    async function postWithTimeout(url, headers, payload, timeoutMs = 25000) {
+    async function postWithTimeout(url, headers, payload, timeoutMs = 45000) {
       const capHttp = window.Capacitor?.Plugins?.CapacitorHttp;
 
       const raceTimeout = (promise) =>
@@ -413,6 +520,70 @@
       }
     }
 
+    async function generateMediaFlow(prompt, kind, aspectRatio, replyTarget) {
+      const headers = { "Content-Type": "application/json", "Accept": "application/json" };
+
+      if (kind === "image") {
+        replyTarget.el.textContent = "Generating high-resolution image...";
+        const { status, data } = await postWithTimeout(
+          MEDIA_API_URL,
+          headers,
+          { mode: "image", prompt, aspectRatio },
+          45000
+        );
+        if (status < 200 || status >= 300) {
+          throw new Error(formatErr(data?.error || data));
+        }
+        renderGeneratedMedia(replyTarget.el, {
+          kind: "image",
+          mimeType: data.mimeType,
+          base64: data.base64,
+          prompt
+        });
+        return;
+      }
+
+      replyTarget.el.textContent = "Starting video render...";
+      const startRes = await postWithTimeout(
+        MEDIA_API_URL,
+        headers,
+        { mode: "video", prompt, aspectRatio },
+        30000
+      );
+      if (startRes.status < 200 || startRes.status >= 300) {
+        throw new Error(formatErr(startRes.data?.error || startRes.data));
+      }
+
+      const operationName = startRes.data?.operationName;
+      if (!operationName) throw new Error("Missing video operation ID.");
+
+      for (let attempt = 1; attempt <= 30; attempt++) {
+        await new Promise((r) => setTimeout(r, 5000));
+        replyTarget.el.textContent = `Rendering video (${attempt * 5}s)...`;
+
+        const pollRes = await postWithTimeout(
+          MEDIA_API_URL,
+          headers,
+          { mode: "video", operationName },
+          45000
+        );
+        if (pollRes.status < 200 || pollRes.status >= 300) {
+          throw new Error(formatErr(pollRes.data?.error || pollRes.data));
+        }
+        if (pollRes.data?.status === "done") {
+          renderGeneratedMedia(replyTarget.el, {
+            kind: "video",
+            mimeType: pollRes.data.mimeType,
+            base64: pollRes.data.base64,
+            prompt
+          });
+          return;
+        }
+      }
+
+      throw new Error("Video render took too long. Try a shorter, simpler scene.");
+    }
+
     saveAuthBtn.addEventListener("click", () => {
       const name = nameInput.value.trim();
       if (!name) return;
@@ -457,8 +628,8 @@
       history = [];
       messagesEl.innerHTML = "";
       const greeting = profile?.name
-        ? `Ready, ${profile.name}. Ask me anything or request runnable code.`
-        : "Ready inside the Zamlod app. Type a message below.";
+        ? `Ready, ${profile.name}. Switch between Chat, Image, or Video below.`
+        : "Ready inside Zamlod. Switch between Chat, Image, or Video below.";
       addMsg("bot", greeting, true);
     });
 
@@ -470,35 +641,41 @@
       inputEl.value = "";
       sendBtn.disabled = true;
 
-      addMsg("user", text, false);
-      history.push({ role: "user", parts: [{ text }] });
+      const prefix = activeMode === "image" ? "[Image] " : activeMode === "video" ? "[Video] " : "";
+      addMsg("user", prefix + text, false);
 
       const replyTarget = addMsg("bot", "Thinking...", true);
 
       try {
-        const payload = {
-          contents: history,
-          systemInstruction: personaEl.value,
-          clientContext: getClientContext(),
-          userProfile: profile ? { name: profile.name, accessCode: profile.code || "" } : null
-        };
+        if (activeMode === "image" || activeMode === "video") {
+          await generateMediaFlow(text, activeMode, aspectSelect.value, replyTarget);
+        } else {
+          history.push({ role: "user", parts: [{ text }] });
+          const payload = {
+            contents: history,
+            systemInstruction: personaEl.value,
+            clientContext: getClientContext(),
+            userProfile: profile ? { name: profile.name, accessCode: profile.code || "" } : null
+          };
 
-        const { status, data } = await postWithTimeout(
-          API_URL,
-          { "Content-Type": "application/json", "Accept": "application/json" },
-          payload
-        );
+          const { status, data } = await postWithTimeout(
+            CHAT_API_URL,
+            { "Content-Type": "application/json", "Accept": "application/json" },
+            payload,
+            25000
+          );
 
-        if (status < 200 || status >= 300) {
-          throw new Error(formatErr(data?.error || data) || ("HTTP " + status));
+          if (status < 200 || status >= 300) {
+            throw new Error(formatErr(data?.error || data) || ("HTTP " + status));
+          }
+
+          const reply = data?.text || "";
+          replyTarget.el.innerHTML = "";
+          renderBotContent(replyTarget.el, reply);
+          history.push({ role: "model", parts: [{ text: reply }] });
         }
-
-        const reply = data?.text || "";
-        replyTarget.el.innerHTML = "";
-        renderBotContent(replyTarget.el, reply);
-        history.push({ role: "model", parts: [{ text: reply }] });
       } catch (err) {
-        replyTarget.el.textContent = "Error (" + API_URL + "): " + formatErr(err);
+        replyTarget.el.textContent = "Error: " + formatErr(err);
       } finally {
         sendBtn.disabled = false;
         messagesEl.scrollTop = messagesEl.scrollHeight;
