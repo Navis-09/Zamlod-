@@ -9,16 +9,11 @@ function setCorsHeaders(res) {
 export default async function handler(req, res) {
   setCorsHeaders(res);
 
-  if (req.method === "OPTIONS") {
-    return res.status(200).end();
-  }
-
-  if (req.method !== "POST") {
-    return res.status(405).json({ error: "Method not allowed" });
-  }
+  if (req.method === "OPTIONS") return res.status(200).end();
+  if (req.method !== "POST") return res.status(405).json({ error: "Method not allowed" });
 
   try {
-    const { contents, systemInstruction, clientContext, userProfile } = req.body || {};
+    const { contents, systemInstruction, clientContext, userProfile, attachments = [], model } = req.body || {};
     const apiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY;
 
     if (!apiKey) {
@@ -35,30 +30,47 @@ export default async function handler(req, res) {
     if (userProfile?.name) {
       contextLines.push(`User name: ${userProfile.name}`);
     }
-    if (userProfile?.accessCode) {
-      contextLines.push(`User badge/code: ${userProfile.accessCode}`);
-    }
+
+    const attachmentBlock = Array.isArray(attachments) && attachments.length
+      ? "\n\nAttached Files:\n" +
+        attachments
+          .slice(0, 5)
+          .map((f) => `--- ${f.name || "file"} ---\n${String(f.content || "").slice(0, 12000)}`)
+          .join("\n\n")
+      : "";
 
     const baseInstruction =
       systemInstruction || "You are Zamlod, a helpful, concise, and intelligent AI assistant.";
 
-    const finalInstruction = contextLines.length
-      ? `${baseInstruction}\n\nRuntime Context:\n- ${contextLines.join("\n- ")}`
-      : baseInstruction;
+    const finalInstruction =
+      (contextLines.length ? `${baseInstruction}\n\nRuntime Context:\n- ${contextLines.join("\n- ")}` : baseInstruction) +
+      attachmentBlock;
+
+    const allowedModels = new Set([
+      "gemini-3.8-flash",
+      "gemini-4-hydrogen"
+    ]);
+    const selectedModel =
+      (typeof model === "string" && allowedModels.has(model) && model) ||
+      process.env.GEMINI_CHAT_MODEL ||
+      "gemini-3.8-flash";
 
     const ai = new GoogleGenAI({ apiKey });
-
     const response = await ai.models.generateContent({
-      model: "gemini-3.5-flash-lite",
+      model: selectedModel,
       contents,
-      config: {
-        systemInstruction: finalInstruction
-      }
+      config: { systemInstruction: finalInstruction }
     });
 
-    return res.status(200).json({ text: response.text || "" });
+    return res.status(200).json({ text: response.text || "", model: selectedModel });
   } catch (error) {
-    console.error("Zamlod API Error:", error);
-    return res.status(500).json({ error: error.message || "Failed to generate response." });
+    console.error("Zamlod Chat Error:", error);
+    const status = error?.status === 429 ? 429 : 500;
+    return res.status(status).json({
+      error:
+        status === 429
+          ? "Chat rate limit reached. Please wait a moment and retry."
+          : error?.message || "Failed to generate response."
+    });
   }
 }
