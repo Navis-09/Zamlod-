@@ -1,630 +1,149 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Zamlod</title>
+  <title>Zamlod Rescue</title>
   <style>
     * { box-sizing: border-box; }
-    html, body {
-      margin: 0; padding: 0; height: 100%;
-      background: #020617; color: #e2e8f0;
-      font-family: system-ui, -apple-system, sans-serif;
+    body {
+      margin: 0; height: 100dvh; display: flex; flex-direction: column;
+      background: #020617; color: #e2e8f0; font-family: system-ui, sans-serif;
     }
-    .app { display: flex; flex-direction: column; height: 100dvh; }
     header {
-      min-height: 60px; padding: 8px 12px; border-bottom: 1px solid #1e293b;
-      display: flex; align-items: center; justify-content: space-between;
-      gap: 8px; background: #0f172a; flex-wrap: wrap;
+      padding: 10px 12px; background: #0f172a; border-bottom: 1px solid #1e293b;
+      display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
     }
-    .brand { display: flex; align-items: center; gap: 10px; }
-    .logo {
-      width: 34px; height: 34px; border-radius: 10px;
-      background: linear-gradient(135deg, #06b6d4, #2563eb);
-      color: #fff; font-weight: 700; display: flex; align-items: center; justify-content: center;
+    #status {
+      padding: 6px 12px; font-size: 12px; background: #172554; color: #93c5fd;
+      border-bottom: 1px solid #1e3a8a; word-break: break-word;
     }
-    .title { font-weight: 700; font-size: 15px; line-height: 1.1; }
-    .sub { font-size: 11px; color: #22d3ee; }
-    .controls { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-    select, button, input, textarea {
-      border-radius: 10px; border: 1px solid #334155;
-      background: #1e293b; color: #f8fafc; font-family: inherit;
+    #log {
+      flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 10px;
     }
-    select, button { padding: 6px 10px; font-size: 12px; cursor: pointer; }
-    #bootError {
-      display: none; padding: 8px 12px; background: #7f1d1d; color: #fecaca;
-      font-size: 12px; border-bottom: 1px solid #ef4444;
+    .b { padding: 10px 12px; border-radius: 10px; max-width: 92%; white-space: pre-wrap; font-size: 14px; }
+    .u { align-self: flex-end; background: #0891b2; color: #fff; }
+    .a { align-self: flex-start; background: #0f172a; border: 1px solid #334155; }
+    form {
+      display: flex; gap: 8px; padding: 10px; background: #0f172a; border-top: 1px solid #1e293b;
     }
-    main {
-      flex: 1; overflow-y: auto; padding: 14px;
-      display: flex; flex-direction: column; gap: 12px;
+    input, button, select {
+      border-radius: 8px; border: 1px solid #334155; background: #1e293b; color: #fff; padding: 10px;
     }
-    .msg {
-      max-width: 92%; padding: 11px 14px; border-radius: 14px;
-      font-size: 14px; line-height: 1.5; word-break: break-word;
-    }
-    .user {
-      align-self: flex-end; background: #0891b2; color: #fff;
-      border-bottom-right-radius: 4px; white-space: pre-wrap;
-    }
-    .bot {
-      align-self: flex-start; background: #0f172a;
-      border: 1px solid #1e293b; border-bottom-left-radius: 4px;
-    }
-    .bot-label {
-      font-size: 10px; font-weight: 700; color: #22d3ee;
-      margin-bottom: 6px; letter-spacing: 0.06em;
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    }
-    .mini-btn { padding: 2px 7px; font-size: 10px; }
-    .code-card {
-      margin: 8px 0; border: 1px solid #334155; border-radius: 10px;
-      overflow: hidden; background: #020617;
-    }
-    .code-bar {
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 6px 10px; background: #1e293b; font-size: 11px; color: #94a3b8;
-    }
-    .code-actions { display: flex; gap: 6px; }
-    .code-actions button { padding: 3px 8px; font-size: 11px; }
-    pre {
-      margin: 0; padding: 10px; overflow-x: auto;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px;
-    }
-    .composer-wrap {
-      border-top: 1px solid #1e293b; background: #0f172a;
-      padding: 8px 12px 10px; display: flex; flex-direction: column; gap: 8px;
-    }
-    .attachments-bar { display: flex; gap: 6px; flex-wrap: wrap; }
-    .chip {
-      font-size: 11px; padding: 4px 8px; border-radius: 999px;
-      background: #020617; border: 1px solid #334155;
-      display: inline-flex; align-items: center; gap: 6px;
-    }
-    .input-row { display: flex; gap: 8px; }
-    textarea.chat-input {
-      flex: 1; resize: none; background: #020617;
-      padding: 10px 12px; font-size: 14px; max-height: 120px;
-    }
-    .send { background: #0891b2; border: none; font-weight: 600; padding: 0 16px; }
-    .overlay {
-      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.92);
-      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50;
-    }
-    .overlay.open { display: flex; }
-    .panel {
-      width: 100%; max-width: 540px; max-height: 90dvh;
-      background: #0f172a; border: 1px solid #334155; border-radius: 16px;
-      padding: 18px; display: flex; flex-direction: column; gap: 12px; overflow: auto;
-    }
-    .panel.wide { max-width: 920px; height: 84dvh; }
-    .field { display: flex; flex-direction: column; gap: 6px; }
-    .field label { font-size: 12px; color: #94a3b8; }
-    .field input, .lab-editor { padding: 10px 12px; font-size: 14px; background: #020617; }
-    .lab-editor { min-height: 180px; font-family: ui-monospace, monospace; font-size: 12px; }
-    iframe.preview-frame {
-      flex: 1; width: 100%; border: 1px solid #334155;
-      border-radius: 10px; background: #ffffff;
-    }
-    .console-box {
-      background: #020617; border: 1px solid #334155; border-radius: 10px;
-      padding: 8px 10px; font-family: ui-monospace, monospace; font-size: 11px;
-      max-height: 110px; overflow-y: auto; color: #38bdf8;
-    }
-    .row-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    input { flex: 1; }
+    button { background: #0891b2; border: none; font-weight: 600; cursor: pointer; }
   </style>
 </head>
 <body>
-  <div id="bootError"></div>
-  <div class="app">
-    <header>
-      <div class="brand">
-        <div class="logo">Z</div>
-        <div>
-          <div class="title">Zamlod</div>
-          <div class="sub" id="userBadge">Guest Session</div>
-        </div>
-      </div>
-      <div class="controls">
-        <select id="sessionSelect" title="Saved chats"></select>
-        <button id="newChatBtn" type="button">+ Chat</button>
-        <select id="modelSelect" title="Model">
-          <option value="gemini-2.5-flash">2.5 Flash</option>
-          <option value="gemini-2.5-flash-lite">2.5 Flash-Lite</option>
-        </select>
-        <select id="persona">
-          <option value="You are Zamlod, a helpful, concise, and intelligent AI assistant.">Assistant</option>
-          <option value="You are Zamlod, a senior software architect. Return clean code with brief explanations.">Architect</option>
-          <option value="You are Zamlod, a creative writer with vivid prose.">Writer</option>
-          <option value="You are Zamlod. Keep replies short and direct.">Concise</option>
-        </select>
-        <button id="attachBtn" type="button">Attach</button>
-        <input id="fileInput" type="file" multiple accept=".txt,.md,.json,.csv,.js,.ts,.html,.css,.py,.xml" style="display:none;" />
-        <button id="labBtn" type="button">Code Lab</button>
-        <button id="exportBtn" type="button">Export</button>
-        <button id="profileBtn" type="button">Sign In</button>
-        <button id="clearBtn" type="button">Clear</button>
-      </div>
-    </header>
-
-    <main id="messages"></main>
-
-    <form id="form" class="composer-wrap">
-      <div id="attachmentsBar" class="attachments-bar"></div>
-      <div class="input-row">
-        <textarea id="input" class="chat-input" rows="1" placeholder="Message Zamlod..."></textarea>
-        <button class="send" type="submit" id="sendBtn">Send</button>
-      </div>
-    </form>
-  </div>
-
-  <div class="overlay" id="authModal">
-    <div class="panel">
-      <div class="row-between">
-        <strong>Sign In to Zamlod</strong>
-        <button type="button" id="closeAuthBtn">Close</button>
-      </div>
-      <div class="field">
-        <label for="nameInput">Display Name / Title</label>
-        <input id="nameInput" type="text" placeholder="e.g. Fleet Admiral Sir Navis" required />
-      </div>
-      <div class="field">
-        <label for="codeInput">Access Code / Passcode (optional local lock)</label>
-        <input id="codeInput" type="password" placeholder="e.g. NAVIS-01" />
-      </div>
-      <div class="controls" style="justify-content:flex-end;">
-        <button type="button" id="signOutBtn">Sign Out</button>
-        <button type="button" id="saveAuthBtn" class="send">Save & Continue</button>
-      </div>
-    </div>
-  </div>
-
-  <div class="overlay" id="previewModal">
-    <div class="panel wide">
-      <div class="row-between">
-        <strong id="previewTitle">Live Code Preview</strong>
-        <div class="controls">
-          <button type="button" id="toggleEditorBtn">Edit Code</button>
-          <button type="button" id="runPreviewBtn" class="send">Run</button>
-          <button type="button" id="closePreviewBtn">Close</button>
-        </div>
-      </div>
-      <textarea id="previewEditor" class="lab-editor" style="display:none;"></textarea>
-      <iframe id="previewFrame" class="preview-frame" sandbox="allow-scripts"></iframe>
-      <div id="previewConsole" class="console-box">Console ready...</div>
-    </div>
-  </div>
+  <header>
+    <strong>Zamlod</strong>
+    <select id="model">
+      <option value="gemini-3.8-flash">gemini-3.8-flash</option>
+      <option value="gemini-4-hydrogen">gemini-4-hydrogen</option>
+    </select>
+    <button id="pingBtn" type="button">Ping API</button>
+    <button id="clearBtn" type="button">Clear</button>
+  </header>
+  <div id="status">Booted. Tap Ping API or send a message.</div>
+  <div id="log"></div>
+  <form id="f">
+    <input id="q" placeholder="Type Hi..." autocomplete="off" />
+    <button type="submit">Send</button>
+  </form>
 
   <script>
-    (function () {
-      const bootEl = document.getElementById("bootError");
-      function showBootError(msg) {
-        if (!bootEl) return;
-        bootEl.style.display = "block";
-        bootEl.textContent = "Script error: " + msg;
-      }
-      window.addEventListener("error", (e) => showBootError(e.message || "Unknown runtime error"));
-      window.addEventListener("unhandledrejection", (e) =>
-        showBootError((e.reason && e.reason.message) || String(e.reason))
-      );
+    const API = "https://zamlod.vercel.app/api/chat";
+    const statusEl = document.getElementById("status");
+    const logEl = document.getElementById("log");
+    const modelEl = document.getElementById("model");
+    const qEl = document.getElementById("q");
+    const history = [];
 
-      const CHAT_API_URL = "https://zamlod.vercel.app/api/chat";
-      const PROFILE_KEY = "zamlod_user_profile_v1";
-      const SESSIONS_KEY = "zamlod_sessions_v1";
+    window.onerror = (m, s, l) => {
+      statusEl.style.background = "#7f1d1d";
+      statusEl.style.color = "#fecaca";
+      statusEl.textContent = "JS ERROR: " + m + " @" + l;
+    };
 
-      const messagesEl = document.getElementById("messages");
-      const formEl = document.getElementById("form");
-      const inputEl = document.getElementById("input");
-      const sendBtn = document.getElementById("sendBtn");
-      const clearBtn = document.getElementById("clearBtn");
-      const exportBtn = document.getElementById("exportBtn");
-      const newChatBtn = document.getElementById("newChatBtn");
-      const sessionSelect = document.getElementById("sessionSelect");
-      const modelSelect = document.getElementById("modelSelect");
-      const personaEl = document.getElementById("persona");
-      const userBadgeEl = document.getElementById("userBadge");
-      const attachBtn = document.getElementById("attachBtn");
-      const fileInput = document.getElementById("fileInput");
-      const attachmentsBar = document.getElementById("attachmentsBar");
+    function addBubble(cls, text) {
+      const d = document.createElement("div");
+      d.className = "b " + cls;
+      d.textContent = text;
+      logEl.appendChild(d);
+      logEl.scrollTop = logEl.scrollHeight;
+      return d;
+    }
 
-      const authModal = document.getElementById("authModal");
-      const profileBtn = document.getElementById("profileBtn");
-      const closeAuthBtn = document.getElementById("closeAuthBtn");
-      const saveAuthBtn = document.getElementById("saveAuthBtn");
-      const signOutBtn = document.getElementById("signOutBtn");
-      const nameInput = document.getElementById("nameInput");
-      const codeInput = document.getElementById("codeInput");
+    async function callApi(payload) {
+      const capHttp = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.CapacitorHttp;
+      const transport = capHttp ? "CapacitorHttp" : "fetch";
+      statusEl.textContent = "Sending via " + transport + "...";
 
-      const labBtn = document.getElementById("labBtn");
-      const previewModal = document.getElementById("previewModal");
-      const previewTitle = document.getElementById("previewTitle");
-      const previewEditor = document.getElementById("previewEditor");
-      const previewFrame = document.getElementById("previewFrame");
-      const previewConsole = document.getElementById("previewConsole");
-      const toggleEditorBtn = document.getElementById("toggleEditorBtn");
-      const runPreviewBtn = document.getElementById("runPreviewBtn");
-      const closePreviewBtn = document.getElementById("closePreviewBtn");
-
-      function loadProfile() {
-        try { return JSON.parse(localStorage.getItem(PROFILE_KEY) || "null"); } catch { return null; }
-      }
-      function saveProfile(next) {
-        try { localStorage.setItem(PROFILE_KEY, JSON.stringify(next)); } catch {}
-        profile = next;
-        syncAuthUI();
-      }
-      function loadSessions() {
-        try {
-          const list = JSON.parse(localStorage.getItem(SESSIONS_KEY) || "[]");
-          return Array.isArray(list) ? list : [];
-        } catch { return []; }
-      }
-      function saveSessions() {
-        try { localStorage.setItem(SESSIONS_KEY, JSON.stringify(sessions.slice(0, 20))); } catch {}
-      }
-
-      let profile = loadProfile();
-      let sessions = loadSessions();
-      let activeSessionId = null;
-      let attachments = [];
-
-      function createSession(title = "New Chat") {
-        const s = {
-          id: "s_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
-          title,
-          history: []
-        };
-        sessions.unshift(s);
-        activeSessionId = s.id;
-        saveSessions();
-        renderSessionSelect();
-        return s;
-      }
-
-      function currentSession() {
-        let s = sessions.find((item) => item.id === activeSessionId);
-        if (!s) s = sessions[0] || createSession("Main Thread");
-        activeSessionId = s.id;
-        return s;
-      }
-
-      function renderSessionSelect() {
-        if (!sessionSelect) return;
-        sessionSelect.innerHTML = "";
-        for (const s of sessions) {
-          const opt = document.createElement("option");
-          opt.value = s.id;
-          opt.textContent = s.title;
-          if (s.id === activeSessionId) opt.selected = true;
-          sessionSelect.appendChild(opt);
-        }
-      }
-
-      function syncAuthUI() {
-        if (profile && profile.name) {
-          userBadgeEl.textContent = profile.code ? `${profile.name} • Locked` : profile.name;
-          profileBtn.textContent = "Account";
-        } else {
-          userBadgeEl.textContent = "Guest Session";
-          profileBtn.textContent = "Sign In";
-        }
-      }
-
-      function openAuthModal(force = false) {
-        nameInput.value = (profile && profile.name) || "";
-        codeInput.value = (profile && profile.code) || "";
-        closeAuthBtn.style.display = force ? "none" : "inline-block";
-        authModal.classList.add("open");
-      }
-
-      function renderAttachments() {
-        attachmentsBar.innerHTML = "";
-        attachments.forEach((f, idx) => {
-          const chip = document.createElement("span");
-          chip.className = "chip";
-          chip.textContent = f.name + " ";
-          const x = document.createElement("button");
-          x.type = "button";
-          x.textContent = "×";
-          x.className = "mini-btn";
-          x.onclick = () => {
-            attachments.splice(idx, 1);
-            renderAttachments();
-          };
-          chip.appendChild(x);
-          attachmentsBar.appendChild(chip);
+      if (capHttp) {
+        const r = await capHttp.post({
+          url: API,
+          headers: { "Content-Type": "application/json", "Accept": "application/json" },
+          data: payload,
+          connectTimeout: 12000,
+          readTimeout: 25000
         });
+        const data = typeof r.data === "string" ? JSON.parse(r.data || "{}") : (r.data || {});
+        return { transport, status: r.status, data };
       }
 
-      function buildPreviewHtml(code, lang) {
-        const sOpen = "<" + "script>";
-        const sClose = "</" + "script>";
-        const hook =
-          sOpen +
-          "(function(){var send=function(t,a){parent.postMessage({type:'zamlod-log',level:t,msg:a.map(function(x){return typeof x==='object'?JSON.stringify(x):String(x);}).join(' ')},'*');};console.log=function(){send('log',[].slice.call(arguments));};console.error=function(){send('err',[].slice.call(arguments));};window.onerror=function(m,_,l){send('err',m+' @'+l);};})();" +
-          sClose;
-        const lower = String(lang || "").toLowerCase();
-        if (lower === "css") {
-          return "<!doctype html><html><head>" + hook + "<style>" + code + "</style></head><body><div style='padding:24px;font-family:sans-serif;'>CSS Preview Active</div></body></html>";
-        }
-        if (lower === "js" || lower === "javascript") {
-          return "<!doctype html><html><body style='font-family:sans-serif;padding:16px;'>" + hook + "<div id='app'></div>" + sOpen + code + sClose + "</body></html>";
-        }
-        return code.indexOf("<head>") !== -1 ? code.replace("<head>", "<head>" + hook) : hook + code;
+      const r = await fetch(API, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Accept": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      const raw = await r.text();
+      let data = {};
+      try { data = raw ? JSON.parse(raw) : {}; } catch { data = { error: raw.slice(0, 200) }; }
+      return { transport, status: r.status, data };
+    }
+
+    document.getElementById("pingBtn").onclick = async () => {
+      try {
+        const res = await callApi({
+          contents: [{ role: "user", parts: [{ text: "Reply with OK" }] }],
+          model: modelEl.value
+        });
+        statusEl.textContent = res.transport + " -> HTTP " + res.status;
+        addBubble("a", JSON.stringify(res.data).slice(0, 500));
+      } catch (e) {
+        statusEl.textContent = "PING FAILED: " + (e.message || e);
       }
+    };
 
-      function openPreview(code, lang, title) {
-        previewTitle.textContent = title || "Live Code Preview";
-        previewEditor.value = code;
-        previewEditor.dataset.lang = lang || "html";
-        previewEditor.style.display = "none";
-        toggleEditorBtn.textContent = "Edit Code";
-        previewConsole.textContent = "Console ready...";
-        previewFrame.srcdoc = buildPreviewHtml(code, lang);
-        previewModal.classList.add("open");
+    document.getElementById("clearBtn").onclick = () => {
+      history.length = 0;
+      logEl.innerHTML = "";
+      statusEl.textContent = "Cleared.";
+    };
+
+    document.getElementById("f").onsubmit = async (e) => {
+      e.preventDefault();
+      const text = qEl.value.trim();
+      if (!text) return;
+      qEl.value = "";
+      addBubble("u", text);
+      history.push({ role: "user", parts: [{ text }] });
+      const bot = addBubble("a", "Thinking...");
+      try {
+        const res = await callApi({ contents: history, model: modelEl.value });
+        statusEl.textContent = res.transport + " -> HTTP " + res.status;
+        if (res.status < 200 || res.status >= 300) {
+          bot.textContent = "Error: " + (res.data.error || ("HTTP " + res.status));
+          return;
+        }
+        const reply = res.data.text || "(empty response)";
+        bot.textContent = reply;
+        history.push({ role: "model", parts: [{ text: reply }] });
+      } catch (e) {
+        statusEl.textContent = "FAIL: " + (e.message || e);
+        bot.textContent = "Error: " + (e.message || e);
       }
-
-      window.addEventListener("message", (event) => {
-        if (event.data && event.data.type === "zamlod-log") {
-          previewConsole.textContent += "\n[" + event.data.level + "] " + event.data.msg;
-          previewConsole.scrollTop = previewConsole.scrollHeight;
-        }
-      });
-
-      function renderBotContent(container, rawText) {
-        const text = String(rawText || "");
-        const parts = text.split(/```([a-zA-Z0-9_-]*)\n([\s\S]*?)```/g);
-        for (let i = 0; i < parts.length; i += 3) {
-          const textChunk = parts[i];
-          if (textChunk && textChunk.trim()) {
-            const p = document.createElement("div");
-            p.style.whiteSpace = "pre-wrap";
-            p.textContent = textChunk.trim();
-            container.appendChild(p);
-          }
-          const lang = parts[i + 1];
-          const code = parts[i + 2];
-          if (code !== undefined) {
-            const card = document.createElement("div");
-            card.className = "code-card";
-            const bar = document.createElement("div");
-            bar.className = "code-bar";
-            bar.innerHTML = "<span>" + (lang || "code") + "</span>";
-            const actions = document.createElement("div");
-            actions.className = "code-actions";
-            const copyBtn = document.createElement("button");
-            copyBtn.type = "button";
-            copyBtn.textContent = "Copy";
-            copyBtn.onclick = () => navigator.clipboard && navigator.clipboard.writeText(code).catch(() => {});
-            const previewBtn = document.createElement("button");
-            previewBtn.type = "button";
-            previewBtn.textContent = "Preview";
-            previewBtn.onclick = () => openPreview(code, lang, "Preview (" + (lang || "html") + ")");
-            actions.append(copyBtn, previewBtn);
-            bar.appendChild(actions);
-            const pre = document.createElement("pre");
-            pre.textContent = code.trimEnd();
-            card.append(bar, pre);
-            container.appendChild(card);
-          }
-        }
-      }
-
-      function addMsg(role, text, isBot) {
-        const div = document.createElement("div");
-        div.className = "msg " + (role === "user" ? "user" : "bot");
-        if (isBot) {
-          const label = document.createElement("div");
-          label.className = "bot-label";
-          const span = document.createElement("span");
-          span.textContent = "ZAMLOD";
-          const copyReplyBtn = document.createElement("button");
-          copyReplyBtn.type = "button";
-          copyReplyBtn.className = "mini-btn";
-          copyReplyBtn.textContent = "Copy";
-          let latestCopy = String(text || "");
-          copyReplyBtn.onclick = () => navigator.clipboard && navigator.clipboard.writeText(latestCopy).catch(() => {});
-          label.append(span, copyReplyBtn);
-          div.appendChild(label);
-          const body = document.createElement("div");
-          renderBotContent(body, text);
-          div.appendChild(body);
-          messagesEl.appendChild(div);
-          messagesEl.scrollTop = messagesEl.scrollHeight;
-          return {
-            el: body,
-            setCopyText: (t) => { latestCopy = String(t || ""); }
-          };
-        }
-        div.textContent = text;
-        messagesEl.appendChild(div);
-        messagesEl.scrollTop = messagesEl.scrollHeight;
-        return { el: div };
-      }
-
-      function redrawThread() {
-        messagesEl.innerHTML = "";
-        const s = currentSession();
-        const greeting = profile && profile.name
-          ? "Ready, " + profile.name + ". Ask questions, attach files, export chats, or open Code Lab."
-          : "Ready inside Zamlod. Ask questions, attach files, export chats, or open Code Lab.";
-        addMsg("bot", greeting, true);
-        for (const turn of s.history || []) {
-          const txt = (turn.parts || []).map((p) => p.text || "").join("\n");
-          addMsg(turn.role === "user" ? "user" : "bot", txt, turn.role !== "user");
-        }
-      }
-
-      function getClientContext() {
-        const now = new Date();
-        return {
-          localDateTime: now.toLocaleString("en-KE", {
-            weekday: "long", year: "numeric", month: "long", day: "numeric",
-            hour: "2-digit", minute: "2-digit", hour12: true
-          }),
-          timeZone: (Intl.DateTimeFormat().resolvedOptions && Intl.DateTimeFormat().resolvedOptions().timeZone) || "UTC"
-        };
-      }
-
-      async function postWithTimeout(url, headers, payload, timeoutMs) {
-        const ms = timeoutMs || 25000;
-        const mergedHeaders = Object.assign(
-          { "Content-Type": "application/json", "Accept": "application/json" },
-          headers || {}
-        );
-        const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), ms);
-
-        try {
-          const res = await fetch(url, {
-            method: "POST",
-            headers: mergedHeaders,
-            body: JSON.stringify(payload),
-            signal: controller.signal
-          });
-          const raw = await res.text();
-          let data = {};
-          if (raw) {
-            try { data = JSON.parse(raw); } catch { data = { error: raw.slice(0, 300) }; }
-          }
-          return { status: res.status, data };
-        } catch (fetchErr) {
-          const capHttp = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.CapacitorHttp;
-          if (!capHttp) {
-            throw new Error(
-              fetchErr && fetchErr.name === "AbortError"
-                ? "fetch timed out after " + ms / 1000 + "s"
-                : (fetchErr && fetchErr.message) || String(fetchErr)
-            );
-          }
-          const nativeRes = await Promise.race([
-            capHttp.post({
-              url,
-              headers: mergedHeaders,
-              data: payload,
-              connectTimeout: 10000,
-              readTimeout: ms
-            }),
-            new Promise((_, rej) =>
-              setTimeout(() => rej(new Error("CapacitorHttp timed out after " + ms / 1000 + "s")), ms)
-            )
-          ]);
-          let data = nativeRes.data;
-          if (typeof data === "string") {
-            try { data = JSON.parse(data || "{}"); } catch { data = { error: data.slice(0, 300) }; }
-          }
-          return { status: nativeRes.status, data: data || {} };
-        } finally {
-          clearTimeout(timer);
-        }
-      }
-
-      attachBtn.addEventListener("click", () => fileInput.click());
-      fileInput.addEventListener("change", async () => {
-        for (const file of Array.from(fileInput.files || [])) {
-          const content = await file.text();
-          attachments.push({ name: file.name, content });
-        }
-        fileInput.value = "";
-        renderAttachments();
-      });
-
-      sessionSelect.addEventListener("change", () => {
-        activeSessionId = sessionSelect.value;
-        redrawThread();
-      });
-      newChatBtn.addEventListener("click", () => {
-        createSession("Chat " + (sessions.length + 1));
-        redrawThread();
-      });
-
-      exportBtn.addEventListener("click", () => {
-        const s = currentSession();
-        const blob = new Blob([JSON.stringify(s, null, 2)], { type: "application/json" });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = (s.title || "zamlod-chat").replace(/\W+/g, "-").toLowerCase() + ".json";
-        a.click();
-        URL.revokeObjectURL(url);
-      });
-
-      saveAuthBtn.addEventListener("click", () => {
-        const name = nameInput.value.trim();
-        if (!name) return;
-        saveProfile({ name, code: codeInput.value.trim() });
-        authModal.classList.remove("open");
-        redrawThread();
-      });
-      signOutBtn.addEventListener("click", () => {
-        try { localStorage.removeItem(PROFILE_KEY); } catch {}
-        profile = null;
-        syncAuthUI();
-        openAuthModal(true);
-      });
-      profileBtn.addEventListener("click", () => openAuthModal(false));
-      closeAuthBtn.addEventListener("click", () => authModal.classList.remove("open"));
-
-      labBtn.addEventListener("click", () => {
-        openPreview(
-          "<!doctype html><html><body style='font-family:sans-serif;background:#0f172a;color:#f8fafc;padding:24px;'><h2>Zamlod Code Lab</h2></body></html>",
-          "html",
-          "Zamlod Code Lab"
-        );
-        previewEditor.style.display = "block";
-        toggleEditorBtn.textContent = "Hide Code";
-      });
-      toggleEditorBtn.addEventListener("click", () => {
-        const hidden = previewEditor.style.display === "none";
-        previewEditor.style.display = hidden ? "block" : "none";
-        toggleEditorBtn.textContent = hidden ? "Hide Code" : "Edit Code";
-      });
-      runPreviewBtn.addEventListener("click", () => {
-        previewConsole.textContent = "Console ready...";
-        previewFrame.srcdoc = buildPreviewHtml(previewEditor.value, previewEditor.dataset.lang || "html");
-      });
-      closePreviewBtn.addEventListener("click", () => previewModal.classList.remove("open"));
-
-      clearBtn.addEventListener("click", () => {
-        const s = currentSession();
-        s.history = [];
-        saveSessions();
-        redrawThread();
-      });
-
-      formEl.addEventListener("submit", async (e) => {
-        e.preventDefault();
-        const text = inputEl.value.trim();
-        if (!text) return;
-
-        const s = currentSession();
-        if (s.history.length === 0) {
-          s.title = text.slice(0, 28);
-          renderSessionSelect();
-        }
-
-        inputEl.value = "";
-        sendBtn.disabled = true;
-
-        const labelText = attachments.length
-          ? text + "\n[" + attachments.map((a) => a.name).join(", ") + "]"
-          : text;
-        addMsg("user", labelText, false);
-        s.history.push({ role: "user", parts: [{ text }] });
-        saveSessions();
-
-        const replyTarget = addMsg("bot", "Thinking...", true);
-
-        try {
-          const selectedModel = modelSelect ? modelSelect.value : undefined;
-          const { status, data } = await postWithTimeout(
-            CHAT_API_URL,
-            { "Content-Type": "application/json", "Accept": "application/json" },
-            {
-              contents: s.history,
-              systemInstruction: personaEl.value,
-              clientContext: getClientContext(),
-              userProfile: profile ? { name: profile.name } : null,
-              attachments,
-              model: selectedModel
-            },
+    };
+  </script>
+</body>
+</html>
