@@ -31,6 +31,10 @@
       background: #1e293b; color: #f8fafc; font-family: inherit;
     }
     select, button { padding: 6px 10px; font-size: 12px; cursor: pointer; }
+    #bootError {
+      display: none; padding: 8px 12px; background: #7f1d1d; color: #fecaca;
+      font-size: 12px; border-bottom: 1px solid #ef4444;
+    }
     main {
       flex: 1; overflow-y: auto; padding: 14px;
       display: flex; flex-direction: column; gap: 12px;
@@ -111,6 +115,7 @@
   </style>
 </head>
 <body>
+  <div id="bootError"></div>
   <div class="app">
     <header>
       <div class="brand">
@@ -124,8 +129,8 @@
         <select id="sessionSelect" title="Saved chats"></select>
         <button id="newChatBtn" type="button">+ Chat</button>
         <select id="modelSelect" title="Model">
-          <option value="gemini-3.8-flash">3.8 Flash</option>
-          <option value="gemini-4-hydrogen">4 Hydrogen</option>
+          <option value="gemini-2.5-flash">2.5 Flash</option>
+          <option value="gemini-2.5-flash-lite">2.5 Flash-Lite</option>
         </select>
         <select id="persona">
           <option value="You are Zamlod, a helpful, concise, and intelligent AI assistant.">Assistant</option>
@@ -153,7 +158,6 @@
     </form>
   </div>
 
-  <!-- Sign-In Modal -->
   <div class="overlay" id="authModal">
     <div class="panel">
       <div class="row-between">
@@ -175,7 +179,6 @@
     </div>
   </div>
 
-  <!-- Code Preview Modal -->
   <div class="overlay" id="previewModal">
     <div class="panel wide">
       <div class="row-between">
@@ -193,376 +196,437 @@
   </div>
 
   <script>
-    const CHAT_API_URL = "https://zamlod.vercel.app/api/chat";
-    const PROFILE_KEY = "zamlod_user_profile_v1";
-    const SESSIONS_KEY = "zamlod_sessions_v1";
-
-    const messagesEl = document.getElementById("messages");
-    const formEl = document.getElementById("form");
-    const inputEl = document.getElementById("input");
-    const sendBtn = document.getElementById("sendBtn");
-    const clearBtn = document.getElementById("clearBtn");
-    const exportBtn = document.getElementById("exportBtn");
-    const newChatBtn = document.getElementById("newChatBtn");
-    const sessionSelect = document.getElementById("sessionSelect");
-    const modelSelect = document.getElementById("modelSelect");
-    const personaEl = document.getElementById("persona");
-    const userBadgeEl = document.getElementById("userBadge");
-    const attachBtn = document.getElementById("attachBtn");
-    const fileInput = document.getElementById("fileInput");
-    const attachmentsBar = document.getElementById("attachmentsBar");
-
-    const authModal = document.getElementById("authModal");
-    const profileBtn = document.getElementById("profileBtn");
-    const closeAuthBtn = document.getElementById("closeAuthBtn");
-    const saveAuthBtn = document.getElementById("saveAuthBtn");
-    const signOutBtn = document.getElementById("signOutBtn");
-    const nameInput = document.getElementById("nameInput");
-    const codeInput = document.getElementById("codeInput");
-
-    const labBtn = document.getElementById("labBtn");
-    const previewModal = document.getElementById("previewModal");
-    const previewTitle = document.getElementById("previewTitle");
-    const previewEditor = document.getElementById("previewEditor");
-    const previewFrame = document.getElementById("previewFrame");
-    const previewConsole = document.getElementById("previewConsole");
-    const toggleEditorBtn = document.getElementById("toggleEditorBtn");
-    const runPreviewBtn = document.getElementById("runPreviewBtn");
-    const closePreviewBtn = document.getElementById("closePreviewBtn");
-
-    let profile = loadProfile();
-    let sessions = loadSessions();
-    let activeSessionId = sessions[0]?.id || createSession("Main Thread");
-    let attachments = [];
-
-    function loadProfile() {
-      try { return JSON.parse(localStorage.getItem(PROFILE_KEY) || "null"); } catch { return null; }
-    }
-    function saveProfile(next) {
-      localStorage.setItem(PROFILE_KEY, JSON.stringify(next));
-      profile = next;
-      syncAuthUI();
-    }
-    function loadSessions() {
-      try {
-        const list = JSON.parse(localStorage.getItem(SESSIONS_KEY) || "[]");
-        return Array.isArray(list) ? list : [];
-      } catch { return []; }
-    }
-    function saveSessions() {
-      localStorage.setItem(SESSIONS_KEY, JSON.stringify(sessions.slice(0, 20)));
-    }
-    function createSession(title = "New Chat") {
-      const s = { id: "s_" + Date.now(), title, history: [] };
-      sessions.unshift(s);
-      activeSessionId = s.id;
-      saveSessions();
-      renderSessionSelect();
-      return s.id;
-    }
-    function currentSession() {
-      return sessions.find((s) => s.id === activeSessionId) || sessions[0];
-    }
-    function renderSessionSelect() {
-      sessionSelect.innerHTML = "";
-      for (const s of sessions) {
-        const opt = document.createElement("option");
-        opt.value = s.id;
-        opt.textContent = s.title;
-        if (s.id === activeSessionId) opt.selected = true;
-        sessionSelect.appendChild(opt);
+    (function () {
+      const bootEl = document.getElementById("bootError");
+      function showBootError(msg) {
+        if (!bootEl) return;
+        bootEl.style.display = "block";
+        bootEl.textContent = "Script error: " + msg;
       }
-    }
+      window.addEventListener("error", (e) => showBootError(e.message || "Unknown runtime error"));
+      window.addEventListener("unhandledrejection", (e) => showBootError(e.reason?.message || String(e.reason)));
 
-    function syncAuthUI() {
-      if (profile?.name) {
-        userBadgeEl.textContent = profile.code ? `${profile.name} • Locked` : profile.name;
-        profileBtn.textContent = "Account";
-      } else {
-        userBadgeEl.textContent = "Guest Session";
-        profileBtn.textContent = "Sign In";
+      const CHAT_API_URL = "https://zamlod.vercel.app/api/chat";
+      const PROFILE_KEY = "zamlod_user_profile_v1";
+      const SESSIONS_KEY = "zamlod_sessions_v1";
+
+      const messagesEl = document.getElementById("messages");
+      const formEl = document.getElementById("form");
+      const inputEl = document.getElementById("input");
+      const sendBtn = document.getElementById("sendBtn");
+      const clearBtn = document.getElementById("clearBtn");
+      const exportBtn = document.getElementById("exportBtn");
+      const newChatBtn = document.getElementById("newChatBtn");
+      const sessionSelect = document.getElementById("sessionSelect");
+      const modelSelect = document.getElementById("modelSelect");
+      const personaEl = document.getElementById("persona");
+      const userBadgeEl = document.getElementById("userBadge");
+      const attachBtn = document.getElementById("attachBtn");
+      const fileInput = document.getElementById("fileInput");
+      const attachmentsBar = document.getElementById("attachmentsBar");
+
+      const authModal = document.getElementById("authModal");
+      const profileBtn = document.getElementById("profileBtn");
+      const closeAuthBtn = document.getElementById("closeAuthBtn");
+      const saveAuthBtn = document.getElementById("saveAuthBtn");
+      const signOutBtn = document.getElementById("signOutBtn");
+      const nameInput = document.getElementById("nameInput");
+      const codeInput = document.getElementById("codeInput");
+
+      const labBtn = document.getElementById("labBtn");
+      const previewModal = document.getElementById("previewModal");
+      const previewTitle = document.getElementById("previewTitle");
+      const previewEditor = document.getElementById("previewEditor");
+      const previewFrame = document.getElementById("previewFrame");
+      const previewConsole = document.getElementById("previewConsole");
+      const toggleEditorBtn = document.getElementById("toggleEditorBtn");
+      const runPreviewBtn = document.getElementById("runPreviewBtn");
+      const closePreviewBtn = document.getElementById("closePreviewBtn");
+
+      function loadProfile() {
+        try { return JSON.parse(localStorage.getItem(PROFILE_KEY) || "null"); } catch { return null; }
       }
-    }
+      function saveProfile(next) {
+        try { localStorage.setItem(PROFILE_KEY, JSON.stringify(next)); } catch {}
+        profile = next;
+        syncAuthUI();
+      }
+      function loadSessions() {
+        try {
+          const list = JSON.parse(localStorage.getItem(SESSIONS_KEY) || "[]");
+          return Array.isArray(list) ? list : [];
+        } catch { return []; }
+      }
+      function saveSessions() {
+        try { localStorage.setItem(SESSIONS_KEY, JSON.stringify(sessions.slice(0, 20))); } catch {}
+      }
 
-    function openAuthModal(force = false) {
-      nameInput.value = profile?.name || "";
-      codeInput.value = profile?.code || "";
-      closeAuthBtn.style.display = force ? "none" : "inline-block";
-      authModal.classList.add("open");
-    }
+      let profile = loadProfile();
+      let sessions = loadSessions();
+      let activeSessionId = null;
+      let attachments = [];
 
-    function renderAttachments() {
-      attachmentsBar.innerHTML = "";
-      attachments.forEach((f, idx) => {
-        const chip = document.createElement("span");
-        chip.className = "chip";
-        chip.textContent = f.name + " ";
-        const x = document.createElement("button");
-        x.type = "button";
-        x.textContent = "×";
-        x.className = "mini-btn";
-        x.onclick = () => { attachments.splice(idx, 1); renderAttachments(); };
-        chip.appendChild(x);
-        attachmentsBar.appendChild(chip);
+      function createSession(title = "New Chat") {
+        const s = { id: "s_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6), title, history: [] };
+        sessions.unshift(s);
+        activeSessionId = s.id;
+        saveSessions();
+        renderSessionSelect();
+        return s;
+      }
+      function currentSession() {
+        let s = sessions.find((item) => item.id === activeSessionId);
+        if (!s) s = sessions[0] || createSession("Main Thread");
+        activeSessionId = s.id;
+        return s;
+      }
+      function renderSessionSelect() {
+        sessionSelect.innerHTML = "";
+        for (const s of sessions) {
+          const opt = document.createElement("option");
+          opt.value = s.id;
+          opt.textContent = s.title;
+          if (s.id === activeSessionId) opt.selected = true;
+          sessionSelect.appendChild(opt);
+        }
+      }
+
+      function syncAuthUI() {
+        if (profile && profile.name) {
+          userBadgeEl.textContent = profile.code ? `${profile.name} • Locked` : profile.name;
+          profileBtn.textContent = "Account";
+        } else {
+          userBadgeEl.textContent = "Guest Session";
+          profileBtn.textContent = "Sign In";
+        }
+      }
+
+      function openAuthModal(force = false) {
+        nameInput.value = (profile && profile.name) || "";
+        codeInput.value = (profile && profile.code) || "";
+        closeAuthBtn.style.display = force ? "none" : "inline-block";
+        authModal.classList.add("open");
+      }
+
+      function renderAttachments() {
+        attachmentsBar.innerHTML = "";
+        attachments.forEach((f, idx) => {
+          const chip = document.createElement("span");
+          chip.className = "chip";
+          chip.textContent = f.name + " ";
+          const x = document.createElement("button");
+          x.type = "button";
+          x.textContent = "×";
+          x.className = "mini-btn";
+          x.onclick = () => { attachments.splice(idx, 1); renderAttachments(); };
+          chip.appendChild(x);
+          attachmentsBar.appendChild(chip);
+        });
+      }
+
+      function buildPreviewHtml(code, lang) {
+        const sOpen = "<" + "script>";
+        const sClose = "</" + "script>";
+        const hook =
+          sOpen +
+          "(function(){var send=function(t,a){parent.postMessage({type:'zamlod-log',level:t,msg:a.map(function(x){return typeof x==='object'?JSON.stringify(x):String(x);}).join(' ')},'*');};console.log=function(){send('log',[].slice.call(arguments));};console.error=function(){send('err',[].slice.call(arguments));};window.onerror=function(m,_,l){send('err',m+' @'+l);};})();" +
+          sClose;
+        const lower = String(lang || "").toLowerCase();
+        if (lower === "css") {
+          return "<!doctype html><html><head>" + hook + "<style>" + code + "</style></head><body><div style='padding:24px;font-family:sans-serif;'>CSS Preview Active</div></body></html>";
+        }
+        if (lower === "js" || lower === "javascript") {
+          return "<!doctype html><html><body style='font-family:sans-serif;padding:16px;'>" + hook + "<div id='app'></div>" + sOpen + code + sClose + "</body></html>";
+        }
+        return code.indexOf("<head>") !== -1 ? code.replace("<head>", "<head>" + hook) : hook + code;
+      }
+
+      function openPreview(code, lang, title) {
+        previewTitle.textContent = title || "Live Code Preview";
+        previewEditor.value = code;
+        previewEditor.dataset.lang = lang || "html";
+        previewEditor.style.display = "none";
+        toggleEditorBtn.textContent = "Edit Code";
+        previewConsole.textContent = "Console ready...";
+        previewFrame.srcdoc = buildPreviewHtml(code, lang);
+        previewModal.classList.add("open");
+      }
+
+      window.addEventListener("message", (event) => {
+        if (event.data && event.data.type === "zamlod-log") {
+          previewConsole.textContent += "\n[" + event.data.level + "] " + event.data.msg;
+          previewConsole.scrollTop = previewConsole.scrollHeight;
+        }
       });
-    }
 
-    function buildPreviewHtml(code, lang = "html") {
-      const hook = `<script>(function(){const send=(t,a)=>parent.postMessage({type:'zamlod-log',level:t,msg:a.map(x=>typeof x==='object'?JSON.stringify(x):String(x)).join(' ')},'*');console.log=(...a)=>send('log',a);console.error=(...a)=>send('err',a);window.onerror=(m,_,l)=>send('err',m+' @'+l);})();<\/script>`;
-      const lower = (lang || "").toLowerCase();
-      if (lower === "css") return `<!doctype html><html><head>${hook}<style>${code}</style></head><body><div style="padding:24px;font-family:sans-serif;">CSS Preview Active</div></body></html>`;
-      if (lower === "js" || lower === "javascript") return `<!doctype html><html><body style="font-family:sans-serif;padding:16px;">${hook}<div id="app"></div><script>${code}<\/script></body></html>`;
-      return code.includes("<head>") ? code.replace("<head>", "<head>" + hook) : hook + code;
-    }
-
-    function openPreview(code, lang = "html", title = "Live Code Preview") {
-      previewTitle.textContent = title;
-      previewEditor.value = code;
-      previewEditor.dataset.lang = lang;
-      previewEditor.style.display = "none";
-      toggleEditorBtn.textContent = "Edit Code";
-      previewConsole.textContent = "Console ready...";
-      previewFrame.srcdoc = buildPreviewHtml(code, lang);
-      previewModal.classList.add("open");
-    }
-
-    window.addEventListener("message", (event) => {
-      if (event.data?.type === "zamlod-log") {
-        previewConsole.textContent += `\n[${event.data.level}] ${event.data.msg}`;
-        previewConsole.scrollTop = previewConsole.scrollHeight;
-      }
-    });
-
-    function renderBotContent(container, rawText) {
-      const parts = rawText.split(/```([a-zA-Z0-9_-]*)\n([\s\S]*?)```/g);
-      for (let i = 0; i < parts.length; i += 3) {
-        const textChunk = parts[i];
-        if (textChunk && textChunk.trim()) {
-          const p = document.createElement("div");
-          p.style.whiteSpace = "pre-wrap";
-          p.textContent = textChunk.trim();
-          container.appendChild(p);
-        }
-        const lang = parts[i + 1];
-        const code = parts[i + 2];
-        if (code !== undefined) {
-          const card = document.createElement("div");
-          card.className = "code-card";
-          const bar = document.createElement("div");
-          bar.className = "code-bar";
-          bar.innerHTML = `<span>${lang || "code"}</span>`;
-          const actions = document.createElement("div");
-          actions.className = "code-actions";
-          const copyBtn = document.createElement("button");
-          copyBtn.type = "button";
-          copyBtn.textContent = "Copy";
-          copyBtn.onclick = () => navigator.clipboard?.writeText(code).catch(() => {});
-          const previewBtn = document.createElement("button");
-          previewBtn.type = "button";
-          previewBtn.textContent = "Preview";
-          previewBtn.onclick = () => openPreview(code, lang, `Preview (${lang || "html"})`);
-          actions.append(copyBtn, previewBtn);
-          bar.appendChild(actions);
-          const pre = document.createElement("pre");
-          pre.textContent = code.trimEnd();
-          card.append(bar, pre);
-          container.appendChild(card);
+      function renderBotContent(container, rawText) {
+        const text = String(rawText || "");
+        const parts = text.split(/```([a-zA-Z0-9_-]*)\n([\s\S]*?)```/g);
+        for (let i = 0; i < parts.length; i += 3) {
+          const textChunk = parts[i];
+          if (textChunk && textChunk.trim()) {
+            const p = document.createElement("div");
+            p.style.whiteSpace = "pre-wrap";
+            p.textContent = textChunk.trim();
+            container.appendChild(p);
+          }
+          const lang = parts[i + 1];
+          const code = parts[i + 2];
+          if (code !== undefined) {
+            const card = document.createElement("div");
+            card.className = "code-card";
+            const bar = document.createElement("div");
+            bar.className = "code-bar";
+            bar.innerHTML = "<span>" + (lang || "code") + "</span>";
+            const actions = document.createElement("div");
+            actions.className = "code-actions";
+            const copyBtn = document.createElement("button");
+            copyBtn.type = "button";
+            copyBtn.textContent = "Copy";
+            copyBtn.onclick = () => navigator.clipboard && navigator.clipboard.writeText(code).catch(() => {});
+            const previewBtn = document.createElement("button");
+            previewBtn.type = "button";
+            previewBtn.textContent = "Preview";
+            previewBtn.onclick = () => openPreview(code, lang, "Preview (" + (lang || "html") + ")");
+            actions.append(copyBtn, previewBtn);
+            bar.appendChild(actions);
+            const pre = document.createElement("pre");
+            pre.textContent = code.trimEnd();
+            card.append(bar, pre);
+            container.appendChild(card);
+          }
         }
       }
-    }
 
-    function addMsg(role, text, isBot = false) {
-      const div = document.createElement("div");
-      div.className = "msg " + (role === "user" ? "user" : "bot");
-      if (isBot) {
-        const label = document.createElement("div");
-        label.className = "bot-label";
-        const span = document.createElement("span");
-        span.textContent = "ZAMLOD";
-        const copyReplyBtn = document.createElement("button");
-        copyReplyBtn.type = "button";
-        copyReplyBtn.className = "mini-btn";
-        copyReplyBtn.textContent = "Copy";
-        copyReplyBtn.onclick = () => navigator.clipboard?.writeText(text).catch(() => {});
-        label.append(span, copyReplyBtn);
-        div.appendChild(label);
-        const body = document.createElement("div");
-        renderBotContent(body, text);
-        div.appendChild(body);
+      function addMsg(role, text, isBot) {
+        const div = document.createElement("div");
+        div.className = "msg " + (role === "user" ? "user" : "bot");
+        if (isBot) {
+          const label = document.createElement("div");
+          label.className = "bot-label";
+          const span = document.createElement("span");
+          span.textContent = "ZAMLOD";
+          const copyReplyBtn = document.createElement("button");
+          copyReplyBtn.type = "button";
+          copyReplyBtn.className = "mini-btn";
+          copyReplyBtn.textContent = "Copy";
+          let latestCopy = String(text || "");
+          copyReplyBtn.onclick = () => navigator.clipboard && navigator.clipboard.writeText(latestCopy).catch(() => {});
+          label.append(span, copyReplyBtn);
+          div.appendChild(label);
+          const body = document.createElement("div");
+          renderBotContent(body, text);
+          div.appendChild(body);
+          messagesEl.appendChild(div);
+          messagesEl.scrollTop = messagesEl.scrollHeight;
+          return {
+            el: body,
+            setCopyText: (t) => { latestCopy = String(t || ""); }
+          };
+        }
+        div.textContent = text;
         messagesEl.appendChild(div);
         messagesEl.scrollTop = messagesEl.scrollHeight;
-        return { el: body, setCopyText: (t) => { copyReplyBtn.onclick = () => navigator.clipboard?.writeText(t).catch(() => {}); } };
-      }
-      div.textContent = text;
-      messagesEl.appendChild(div);
-      messagesEl.scrollTop = messagesEl.scrollHeight;
-      return { el: div };
-    }
-
-    function redrawThread() {
-      messagesEl.innerHTML = "";
-      const s = currentSession();
-      const greeting = profile?.name
-        ? `Ready, ${profile.name}. Ask questions, attach files, export chats, or open Code Lab.`
-        : "Ready inside Zamlod. Ask questions, attach files, export chats, or open Code Lab.";
-      addMsg("bot", greeting, true);
-      for (const turn of s?.history || []) {
-        const txt = turn.parts?.map((p) => p.text || "").join("\n") || "";
-        addMsg(turn.role === "user" ? "user" : "bot", txt, turn.role !== "user");
-      }
-    }
-
-    function getClientContext() {
-      const now = new Date();
-      return {
-        localDateTime: now.toLocaleString("en-KE", {
-          weekday: "long", year: "numeric", month: "long", day: "numeric",
-          hour: "2-digit", minute: "2-digit", hour12: true
-        }),
-        timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC"
-      };
-    }
-
-    async function postWithTimeout(url, headers, payload, timeoutMs = 30000) {
-      const capHttp = window.Capacitor?.Plugins?.CapacitorHttp;
-      const race = (p) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error(`Timed out after ${timeoutMs / 1000}s`)), timeoutMs))]);
-      if (capHttp) {
-        const res = await race(capHttp.post({ url, headers, data: payload, connectTimeout: timeoutMs, readTimeout: timeoutMs }));
-        const data = typeof res.data === "string" ? JSON.parse(res.data || "{}") : res.data;
-        return { status: res.status, data };
-      }
-      const ctrl = new AbortController();
-      const timer = setTimeout(() => ctrl.abort(), timeoutMs);
-      try {
-        const res = await fetch(url, { method: "POST", headers, body: JSON.stringify(payload), signal: ctrl.signal });
-        const raw = await res.text();
-        return { status: res.status, data: raw ? JSON.parse(raw) : {} };
-      } finally { clearTimeout(timer); }
-    }
-
-    attachBtn.addEventListener("click", () => fileInput.click());
-    fileInput.addEventListener("change", async () => {
-      for (const file of Array.from(fileInput.files || [])) {
-        const content = await file.text();
-        attachments.push({ name: file.name, content });
-      }
-      fileInput.value = "";
-      renderAttachments();
-    });
-
-    sessionSelect.addEventListener("change", () => {
-      activeSessionId = sessionSelect.value;
-      redrawThread();
-    });
-    newChatBtn.addEventListener("click", () => {
-      createSession("Chat " + (sessions.length + 1));
-      redrawThread();
-    });
-
-    exportBtn.addEventListener("click", () => {
-      const s = currentSession();
-      const blob = new Blob([JSON.stringify(s, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `${(s?.title || "zamlod-chat").replace(/\W+/g, "-").toLowerCase()}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-    });
-
-    saveAuthBtn.addEventListener("click", () => {
-      const name = nameInput.value.trim();
-      if (!name) return;
-      saveProfile({ name, code: codeInput.value.trim() });
-      authModal.classList.remove("open");
-      redrawThread();
-    });
-    signOutBtn.addEventListener("click", () => {
-      localStorage.removeItem(PROFILE_KEY);
-      profile = null;
-      syncAuthUI();
-      openAuthModal(true);
-    });
-    profileBtn.addEventListener("click", () => openAuthModal(false));
-    closeAuthBtn.addEventListener("click", () => authModal.classList.remove("open"));
-
-    labBtn.addEventListener("click", () => {
-      openPreview("<!doctype html><html><body style='font-family:sans-serif;background:#0f172a;color:#f8fafc;padding:24px;'><h2>Zamlod Code Lab</h2><script>console.log('Preview booted');</script></body></html>", "html", "Zamlod Code Lab");
-      previewEditor.style.display = "block";
-      toggleEditorBtn.textContent = "Hide Code";
-    });
-    toggleEditorBtn.addEventListener("click", () => {
-      const hidden = previewEditor.style.display === "none";
-      previewEditor.style.display = hidden ? "block" : "none";
-      toggleEditorBtn.textContent = hidden ? "Hide Code" : "Edit Code";
-    });
-    runPreviewBtn.addEventListener("click", () => {
-      previewConsole.textContent = "Console ready...";
-      previewFrame.srcdoc = buildPreviewHtml(previewEditor.value, previewEditor.dataset.lang || "html");
-    });
-    closePreviewBtn.addEventListener("click", () => previewModal.classList.remove("open"));
-
-    clearBtn.addEventListener("click", () => {
-      const s = currentSession();
-      if (s) { s.history = []; saveSessions(); }
-      redrawThread();
-    });
-
-    formEl.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const text = inputEl.value.trim();
-      if (!text) return;
-
-      const s = currentSession();
-      if (s && s.history.length === 0) {
-        s.title = text.slice(0, 28);
-        renderSessionSelect();
+        return { el: div };
       }
 
-      inputEl.value = "";
-      sendBtn.disabled = true;
+      function redrawThread() {
+        messagesEl.innerHTML = "";
+        const s = currentSession();
+        const greeting = profile && profile.name
+          ? "Ready, " + profile.name + ". Ask questions, attach files, export chats, or open Code Lab."
+          : "Ready inside Zamlod. Ask questions, attach files, export chats, or open Code Lab.";
+        addMsg("bot", greeting, true);
+        for (const turn of s.history || []) {
+          const txt = (turn.parts || []).map((p) => p.text || "").join("\n");
+          addMsg(turn.role === "user" ? "user" : "bot", txt, turn.role !== "user");
+        }
+      }
 
-      const labelText = attachments.length ? `${text}\n[${attachments.map((a) => a.name).join(", ")}]` : text;
-      addMsg("user", labelText, false);
-      s.history.push({ role: "user", parts: [{ text }] });
-      saveSessions();
+      function getClientContext() {
+        const now = new Date();
+        return {
+          localDateTime: now.toLocaleString("en-KE", {
+            weekday: "long", year: "numeric", month: "long", day: "numeric",
+            hour: "2-digit", minute: "2-digit", hour12: true
+          }),
+          timeZone: (Intl.DateTimeFormat().resolvedOptions && Intl.DateTimeFormat().resolvedOptions().timeZone) || "UTC"
+        };
+      }
 
-      const replyTarget = addMsg("bot", "Thinking...", true);
+      async function postWithTimeout(url, headers, payload, timeoutMs) {
+        const ms = timeoutMs || 30000;
+        const capHttp = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.CapacitorHttp;
+        const race = (p) => Promise.race([
+          p,
+          new Promise((_, rej) => setTimeout(() => rej(new Error("Timed out after " + ms / 1000 + "s")), ms))
+        ]);
 
-      try {
-        const { status, data } = await postWithTimeout(
-          CHAT_API_URL,
-          { "Content-Type": "application/json", "Accept": "application/json" },
-          {
-            contents: s.history,
-            systemInstruction: personaEl.value,
-            clientContext: getClientContext(),
-            userProfile: profile ? { name: profile.name } : null,
-            attachments,
-            model: modelSelect.value
+        if (capHttp) {
+          const res = await race(capHttp.post({ url, headers, data: payload, connectTimeout: ms, readTimeout: ms }));
+          let data = res.data;
+          if (typeof data === "string") {
+            try { data = JSON.parse(data || "{}"); } catch { data = { error: data }; }
           }
-        );
-        if (status < 200 || status >= 300) throw new Error(data?.error || ("HTTP " + status));
-        const reply = data?.text || "";
-        replyTarget.el.innerHTML = "";
-        renderBotContent(replyTarget.el, reply);
-        replyTarget.setCopyText?.(reply);
-        s.history.push({ role: "model", parts: [{ text: reply }] });
-        saveSessions();
-        attachments = [];
-        renderAttachments();
-      } catch (err) {
-        replyTarget.el.textContent = "Error: " + (err?.message || String(err));
-      } finally {
-        sendBtn.disabled = false;
-        messagesEl.scrollTop = messagesEl.scrollHeight;
-      }
-    });
+          return { status: res.status, data: data || {} };
+        }
 
-    syncAuthUI();
-    renderSessionSelect();
-    redrawThread();
-    if (!profile?.name) openAuthModal(true);
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), ms);
+        try {
+          const res = await fetch(url, {
+            method: "POST",
+            headers,
+            body: JSON.stringify(payload),
+            signal: ctrl.signal
+          });
+          const raw = await res.text();
+          let data = {};
+          if (raw) {
+            try { data = JSON.parse(raw); } catch { data = { error: raw }; }
+          }
+          return { status: res.status, data };
+        } finally {
+          clearTimeout(timer);
+        }
+      }
+
+      attachBtn.addEventListener("click", () => fileInput.click());
+      fileInput.addEventListener("change", async () => {
+        for (const file of Array.from(fileInput.files || [])) {
+          const content = await file.text();
+          attachments.push({ name: file.name, content });
+        }
+        fileInput.value = "";
+        renderAttachments();
+      });
+
+      sessionSelect.addEventListener("change", () => {
+        activeSessionId = sessionSelect.value;
+        redrawThread();
+      });
+      newChatBtn.addEventListener("click", () => {
+        createSession("Chat " + (sessions.length + 1));
+        redrawThread();
+      });
+
+      exportBtn.addEventListener("click", () => {
+        const s = currentSession();
+        const blob = new Blob([JSON.stringify(s, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = (s.title || "zamlod-chat").replace(/\W+/g, "-").toLowerCase() + ".json";
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+
+      saveAuthBtn.addEventListener("click", () => {
+        const name = nameInput.value.trim();
+        if (!name) return;
+        saveProfile({ name, code: codeInput.value.trim() });
+        authModal.classList.remove("open");
+        redrawThread();
+      });
+      signOutBtn.addEventListener("click", () => {
+        try { localStorage.removeItem(PROFILE_KEY); } catch {}
+        profile = null;
+        syncAuthUI();
+        openAuthModal(true);
+      });
+      profileBtn.addEventListener("click", () => openAuthModal(false));
+      closeAuthBtn.addEventListener("click", () => authModal.classList.remove("open"));
+
+      labBtn.addEventListener("click", () => {
+        openPreview(
+          "<!doctype html><html><body style='font-family:sans-serif;background:#0f172a;color:#f8fafc;padding:24px;'><h2>Zamlod Code Lab</h2></body></html>",
+          "html",
+          "Zamlod Code Lab"
+        );
+        previewEditor.style.display = "block";
+        toggleEditorBtn.textContent = "Hide Code";
+      });
+      toggleEditorBtn.addEventListener("click", () => {
+        const hidden = previewEditor.style.display === "none";
+        previewEditor.style.display = hidden ? "block" : "none";
+        toggleEditorBtn.textContent = hidden ? "Hide Code" : "Edit Code";
+      });
+      runPreviewBtn.addEventListener("click", () => {
+        previewConsole.textContent = "Console ready...";
+        previewFrame.srcdoc = buildPreviewHtml(previewEditor.value, previewEditor.dataset.lang || "html");
+      });
+      closePreviewBtn.addEventListener("click", () => previewModal.classList.remove("open"));
+
+      clearBtn.addEventListener("click", () => {
+        const s = currentSession();
+        s.history = [];
+        saveSessions();
+        redrawThread();
+      });
+
+      formEl.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const text = inputEl.value.trim();
+        if (!text) return;
+
+        const s = currentSession();
+        if (s.history.length === 0) {
+          s.title = text.slice(0, 28);
+          renderSessionSelect();
+        }
+
+        inputEl.value = "";
+        sendBtn.disabled = true;
+
+        const labelText = attachments.length
+          ? text + "\n[" + attachments.map((a) => a.name).join(", ") + "]"
+          : text;
+        addMsg("user", labelText, false);
+        s.history.push({ role: "user", parts: [{ text }] });
+        saveSessions();
+
+        const replyTarget = addMsg("bot", "Thinking...", true);
+
+        try {
+          const { status, data } = await postWithTimeout(
+            CHAT_API_URL,
+            { "Content-Type": "application/json", "Accept": "application/json" },
+            {
+              contents: s.history,
+              systemInstruction: personaEl.value,
+              clientContext: getClientContext(),
+              userProfile: profile ? { name: profile.name } : null,
+              attachments,
+              model: modelSelect.value
+            },
+            30000
+          );
+          if (status < 200 || status >= 300) {
+            throw new Error((data && data.error) || ("HTTP " + status));
+          }
+          const reply = (data && data.text) || "";
+          replyTarget.el.innerHTML = "";
+          renderBotContent(replyTarget.el, reply);
+          replyTarget.setCopyText(reply);
+          s.history.push({ role: "model", parts: [{ text: reply }] });
+          saveSessions();
+          attachments = [];
+          renderAttachments();
+        } catch (err) {
+          replyTarget.el.textContent = "Error: " + ((err && err.message) || String(err));
+        } finally {
+          sendBtn.disabled = false;
+          messagesEl.scrollTop = messagesEl.scrollHeight;
+        }
+      });
+
+      if (sessions.length === 0) createSession("Main Thread");
+      activeSessionId = sessions[0].id;
+      syncAuthUI();
+      renderSessionSelect();
+      redrawThread();
+      if (!profile || !profile.name) openAuthModal(true);
+    })();
   </script>
 </body>
 </html>
