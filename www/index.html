@@ -7,41 +7,28 @@
   <style>
     * { box-sizing: border-box; }
     html, body {
-      margin: 0;
-      padding: 0;
-      height: 100%;
-      background: #020617;
-      color: #e2e8f0;
+      margin: 0; padding: 0; height: 100%;
+      background: #020617; color: #e2e8f0;
       font-family: system-ui, -apple-system, sans-serif;
     }
     .app { display: flex; flex-direction: column; height: 100dvh; }
     header {
-      min-height: 60px;
-      padding: 8px 12px;
-      border-bottom: 1px solid #1e293b;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      background: #0f172a;
-      flex-wrap: wrap;
+      min-height: 60px; padding: 8px 12px; border-bottom: 1px solid #1e293b;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; background: #0f172a; flex-wrap: wrap;
     }
     .brand { display: flex; align-items: center; gap: 10px; }
     .logo {
       width: 34px; height: 34px; border-radius: 10px;
       background: linear-gradient(135deg, #06b6d4, #2563eb);
-      color: #fff; font-weight: 700;
-      display: flex; align-items: center; justify-content: center;
+      color: #fff; font-weight: 700; display: flex; align-items: center; justify-content: center;
     }
     .title { font-weight: 700; font-size: 15px; line-height: 1.1; }
     .sub { font-size: 11px; color: #22d3ee; }
     .controls { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     select, button, input, textarea {
-      border-radius: 10px;
-      border: 1px solid #334155;
-      background: #1e293b;
-      color: #f8fafc;
-      font-family: inherit;
+      border-radius: 10px; border: 1px solid #334155;
+      background: #1e293b; color: #f8fafc; font-family: inherit;
     }
     select, button { padding: 6px 10px; font-size: 12px; cursor: pointer; }
     main {
@@ -63,18 +50,9 @@
     .bot-label {
       font-size: 10px; font-weight: 700; color: #22d3ee;
       margin-bottom: 6px; letter-spacing: 0.06em;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
     }
-    .media-wrap {
-      display: flex; flex-direction: column; gap: 8px; margin-top: 4px;
-    }
-    .media-wrap img, .media-wrap video {
-      width: 100%; max-width: 420px; border-radius: 10px;
-      border: 1px solid #334155; background: #020617; display: block;
-    }
-    .media-bar {
-      display: flex; align-items: center; justify-content: space-between;
-      gap: 8px; font-size: 11px; color: #94a3b8;
-    }
+    .mini-btn { padding: 2px 7px; font-size: 10px; }
     .code-card {
       margin: 8px 0; border: 1px solid #334155; border-radius: 10px;
       overflow: hidden; background: #020617;
@@ -90,22 +68,14 @@
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px;
     }
     .composer-wrap {
-      border-top: 1px solid #1e293b;
-      background: #0f172a;
-      padding: 8px 12px 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
+      border-top: 1px solid #1e293b; background: #0f172a;
+      padding: 8px 12px 10px; display: flex; flex-direction: column; gap: 8px;
     }
-    .mode-strip {
-      display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
-    }
-    .mode-pill {
-      padding: 4px 10px; font-size: 11px; border-radius: 999px;
-      background: #020617; border: 1px solid #334155; color: #94a3b8;
-    }
-    .mode-pill.active {
-      background: #0891b2; border-color: #22d3ee; color: #fff; font-weight: 600;
+    .attachments-bar { display: flex; gap: 6px; flex-wrap: wrap; }
+    .chip {
+      font-size: 11px; padding: 4px 8px; border-radius: 999px;
+      background: #020617; border: 1px solid #334155;
+      display: inline-flex; align-items: center; gap: 6px;
     }
     .input-row { display: flex; gap: 8px; }
     textarea.chat-input {
@@ -113,29 +83,29 @@
       padding: 10px 12px; font-size: 14px; max-height: 120px;
     }
     .send { background: #0891b2; border: none; font-weight: 600; padding: 0 16px; }
-
-    /* Sign-in & Preview overlays */
     .overlay {
       position: fixed; inset: 0; background: rgba(2, 6, 23, 0.92);
-      display: none; align-items: center; justify-content: center;
-      padding: 16px; z-index: 50;
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50;
     }
     .overlay.open { display: flex; }
     .panel {
-      width: 100%; max-width: 520px; max-height: 90dvh;
+      width: 100%; max-width: 540px; max-height: 90dvh;
       background: #0f172a; border: 1px solid #334155; border-radius: 16px;
       padding: 18px; display: flex; flex-direction: column; gap: 12px; overflow: auto;
     }
-    .panel.wide { max-width: 900px; height: 82dvh; }
+    .panel.wide { max-width: 920px; height: 84dvh; }
     .field { display: flex; flex-direction: column; gap: 6px; }
     .field label { font-size: 12px; color: #94a3b8; }
-    .field input, .lab-editor {
-      padding: 10px 12px; font-size: 14px; background: #020617;
-    }
-    .lab-editor { min-height: 170px; font-family: ui-monospace, monospace; font-size: 12px; }
+    .field input, .lab-editor { padding: 10px 12px; font-size: 14px; background: #020617; }
+    .lab-editor { min-height: 180px; font-family: ui-monospace, monospace; font-size: 12px; }
     iframe.preview-frame {
       flex: 1; width: 100%; border: 1px solid #334155;
       border-radius: 10px; background: #ffffff;
+    }
+    .console-box {
+      background: #020617; border: 1px solid #334155; border-radius: 10px;
+      padding: 8px 10px; font-family: ui-monospace, monospace; font-size: 11px;
+      max-height: 110px; overflow-y: auto; color: #38bdf8;
     }
     .row-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
   </style>
@@ -151,13 +121,22 @@
         </div>
       </div>
       <div class="controls">
+        <select id="sessionSelect" title="Saved chats"></select>
+        <button id="newChatBtn" type="button">+ Chat</button>
+        <select id="modelSelect" title="Model">
+          <option value="gemini-3.8-flash">3.8 Flash</option>
+          <option value="gemini-4-hydrogen">4 Hydrogen</option>
+        </select>
         <select id="persona">
           <option value="You are Zamlod, a helpful, concise, and intelligent AI assistant.">Assistant</option>
           <option value="You are Zamlod, a senior software architect. Return clean code with brief explanations.">Architect</option>
           <option value="You are Zamlod, a creative writer with vivid prose.">Writer</option>
           <option value="You are Zamlod. Keep replies short and direct.">Concise</option>
         </select>
+        <button id="attachBtn" type="button">Attach</button>
+        <input id="fileInput" type="file" multiple accept=".txt,.md,.json,.csv,.js,.ts,.html,.css,.py,.xml" style="display:none;" />
         <button id="labBtn" type="button">Code Lab</button>
+        <button id="exportBtn" type="button">Export</button>
         <button id="profileBtn" type="button">Sign In</button>
         <button id="clearBtn" type="button">Clear</button>
       </div>
@@ -166,16 +145,7 @@
     <main id="messages"></main>
 
     <form id="form" class="composer-wrap">
-      <div class="mode-strip">
-        <button type="button" class="mode-pill active" data-mode="chat">Chat</button>
-        <button type="button" class="mode-pill" data-mode="image">Image</button>
-        <button type="button" class="mode-pill" data-mode="video">Video</button>
-        <select id="aspectSelect" style="margin-left:auto;padding:4px 8px;font-size:11px;display:none;">
-          <option value="1:1">1:1 Square</option>
-          <option value="16:9">16:9 Wide</option>
-          <option value="9:16">9:16 Vertical</option>
-        </select>
-      </div>
+      <div id="attachmentsBar" class="attachments-bar"></div>
       <div class="input-row">
         <textarea id="input" class="chat-input" rows="1" placeholder="Message Zamlod..."></textarea>
         <button class="send" type="submit" id="sendBtn">Send</button>
@@ -218,23 +188,29 @@
       </div>
       <textarea id="previewEditor" class="lab-editor" style="display:none;"></textarea>
       <iframe id="previewFrame" class="preview-frame" sandbox="allow-scripts"></iframe>
+      <div id="previewConsole" class="console-box">Console ready...</div>
     </div>
   </div>
 
   <script>
     const CHAT_API_URL = "https://zamlod.vercel.app/api/chat";
-    const MEDIA_API_URL = "https://zamlod.vercel.app/api/media";
     const PROFILE_KEY = "zamlod_user_profile_v1";
+    const SESSIONS_KEY = "zamlod_sessions_v1";
 
     const messagesEl = document.getElementById("messages");
     const formEl = document.getElementById("form");
     const inputEl = document.getElementById("input");
     const sendBtn = document.getElementById("sendBtn");
     const clearBtn = document.getElementById("clearBtn");
+    const exportBtn = document.getElementById("exportBtn");
+    const newChatBtn = document.getElementById("newChatBtn");
+    const sessionSelect = document.getElementById("sessionSelect");
+    const modelSelect = document.getElementById("modelSelect");
     const personaEl = document.getElementById("persona");
     const userBadgeEl = document.getElementById("userBadge");
-    const aspectSelect = document.getElementById("aspectSelect");
-    const modePills = document.querySelectorAll(".mode-pill");
+    const attachBtn = document.getElementById("attachBtn");
+    const fileInput = document.getElementById("fileInput");
+    const attachmentsBar = document.getElementById("attachmentsBar");
 
     const authModal = document.getElementById("authModal");
     const profileBtn = document.getElementById("profileBtn");
@@ -249,46 +225,53 @@
     const previewTitle = document.getElementById("previewTitle");
     const previewEditor = document.getElementById("previewEditor");
     const previewFrame = document.getElementById("previewFrame");
+    const previewConsole = document.getElementById("previewConsole");
     const toggleEditorBtn = document.getElementById("toggleEditorBtn");
     const runPreviewBtn = document.getElementById("runPreviewBtn");
     const closePreviewBtn = document.getElementById("closePreviewBtn");
 
-    let history = [];
     let profile = loadProfile();
-    let activeMode = "chat";
-
-    modePills.forEach((pill) => {
-      pill.addEventListener("click", () => {
-        modePills.forEach((p) => p.classList.remove("active"));
-        pill.classList.add("active");
-        activeMode = pill.dataset.mode;
-
-        if (activeMode === "chat") {
-          aspectSelect.style.display = "none";
-          inputEl.placeholder = "Message Zamlod...";
-        } else if (activeMode === "image") {
-          aspectSelect.style.display = "inline-block";
-          inputEl.placeholder = "Describe the image to generate...";
-        } else {
-          aspectSelect.style.display = "inline-block";
-          if (aspectSelect.value === "1:1") aspectSelect.value = "16:9";
-          inputEl.placeholder = "Describe the video scene to generate...";
-        }
-      });
-    });
+    let sessions = loadSessions();
+    let activeSessionId = sessions[0]?.id || createSession("Main Thread");
+    let attachments = [];
 
     function loadProfile() {
-      try {
-        return JSON.parse(localStorage.getItem(PROFILE_KEY) || "null");
-      } catch {
-        return null;
-      }
+      try { return JSON.parse(localStorage.getItem(PROFILE_KEY) || "null"); } catch { return null; }
     }
-
     function saveProfile(next) {
       localStorage.setItem(PROFILE_KEY, JSON.stringify(next));
       profile = next;
       syncAuthUI();
+    }
+    function loadSessions() {
+      try {
+        const list = JSON.parse(localStorage.getItem(SESSIONS_KEY) || "[]");
+        return Array.isArray(list) ? list : [];
+      } catch { return []; }
+    }
+    function saveSessions() {
+      localStorage.setItem(SESSIONS_KEY, JSON.stringify(sessions.slice(0, 20)));
+    }
+    function createSession(title = "New Chat") {
+      const s = { id: "s_" + Date.now(), title, history: [] };
+      sessions.unshift(s);
+      activeSessionId = s.id;
+      saveSessions();
+      renderSessionSelect();
+      return s.id;
+    }
+    function currentSession() {
+      return sessions.find((s) => s.id === activeSessionId) || sessions[0];
+    }
+    function renderSessionSelect() {
+      sessionSelect.innerHTML = "";
+      for (const s of sessions) {
+        const opt = document.createElement("option");
+        opt.value = s.id;
+        opt.textContent = s.title;
+        if (s.id === activeSessionId) opt.selected = true;
+        sessionSelect.appendChild(opt);
+      }
     }
 
     function syncAuthUI() {
@@ -308,15 +291,28 @@
       authModal.classList.add("open");
     }
 
+    function renderAttachments() {
+      attachmentsBar.innerHTML = "";
+      attachments.forEach((f, idx) => {
+        const chip = document.createElement("span");
+        chip.className = "chip";
+        chip.textContent = f.name + " ";
+        const x = document.createElement("button");
+        x.type = "button";
+        x.textContent = "×";
+        x.className = "mini-btn";
+        x.onclick = () => { attachments.splice(idx, 1); renderAttachments(); };
+        chip.appendChild(x);
+        attachmentsBar.appendChild(chip);
+      });
+    }
+
     function buildPreviewHtml(code, lang = "html") {
+      const hook = `<script>(function(){const send=(t,a)=>parent.postMessage({type:'zamlod-log',level:t,msg:a.map(x=>typeof x==='object'?JSON.stringify(x):String(x)).join(' ')},'*');console.log=(...a)=>send('log',a);console.error=(...a)=>send('err',a);window.onerror=(m,_,l)=>send('err',m+' @'+l);})();<\/script>`;
       const lower = (lang || "").toLowerCase();
-      if (lower === "css") {
-        return `<!doctype html><html><head><style>${code}</style></head><body><div style="padding:24px;font-family:sans-serif;">CSS Preview Active</div></body></html>`;
-      }
-      if (lower === "js" || lower === "javascript") {
-        return `<!doctype html><html><body style="font-family:sans-serif;padding:16px;"><div id="app"></div><script>${code}<\/script></body></html>`;
-      }
-      return code;
+      if (lower === "css") return `<!doctype html><html><head>${hook}<style>${code}</style></head><body><div style="padding:24px;font-family:sans-serif;">CSS Preview Active</div></body></html>`;
+      if (lower === "js" || lower === "javascript") return `<!doctype html><html><body style="font-family:sans-serif;padding:16px;">${hook}<div id="app"></div><script>${code}<\/script></body></html>`;
+      return code.includes("<head>") ? code.replace("<head>", "<head>" + hook) : hook + code;
     }
 
     function openPreview(code, lang = "html", title = "Live Code Preview") {
@@ -325,56 +321,17 @@
       previewEditor.dataset.lang = lang;
       previewEditor.style.display = "none";
       toggleEditorBtn.textContent = "Edit Code";
+      previewConsole.textContent = "Console ready...";
       previewFrame.srcdoc = buildPreviewHtml(code, lang);
       previewModal.classList.add("open");
     }
 
-    function downloadDataUrl(dataUrl, filename) {
-      const a = document.createElement("a");
-      a.href = dataUrl;
-      a.download = filename;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-    }
-
-    function renderGeneratedMedia(container, { kind, mimeType, base64, prompt }) {
-      const dataUrl = `data:${mimeType};base64,${base64}`;
-      const wrap = document.createElement("div");
-      wrap.className = "media-wrap";
-
-      if (kind === "video") {
-        const video = document.createElement("video");
-        video.src = dataUrl;
-        video.controls = true;
-        video.playsInline = true;
-        video.loop = true;
-        wrap.appendChild(video);
-      } else {
-        const img = document.createElement("img");
-        img.src = dataUrl;
-        img.alt = prompt || "Generated image";
-        wrap.appendChild(img);
+    window.addEventListener("message", (event) => {
+      if (event.data?.type === "zamlod-log") {
+        previewConsole.textContent += `\n[${event.data.level}] ${event.data.msg}`;
+        previewConsole.scrollTop = previewConsole.scrollHeight;
       }
-
-      const bar = document.createElement("div");
-      bar.className = "media-bar";
-      const label = document.createElement("span");
-      label.textContent = kind === "video" ? "Zamlod Video" : "Zamlod Studio Image";
-
-      const dlBtn = document.createElement("button");
-      dlBtn.type = "button";
-      dlBtn.textContent = "Download";
-      dlBtn.onclick = () => {
-        const ext = kind === "video" ? "mp4" : "png";
-        downloadDataUrl(dataUrl, `zamlod-${Date.now()}.${ext}`);
-      };
-
-      bar.append(label, dlBtn);
-      wrap.appendChild(bar);
-      container.innerHTML = "";
-      container.appendChild(wrap);
-    }
+    });
 
     function renderBotContent(container, rawText) {
       const parts = rawText.split(/```([a-zA-Z0-9_-]*)\n([\s\S]*?)```/g);
@@ -391,30 +348,23 @@
         if (code !== undefined) {
           const card = document.createElement("div");
           card.className = "code-card";
-
           const bar = document.createElement("div");
           bar.className = "code-bar";
           bar.innerHTML = `<span>${lang || "code"}</span>`;
-
           const actions = document.createElement("div");
           actions.className = "code-actions";
-
           const copyBtn = document.createElement("button");
           copyBtn.type = "button";
           copyBtn.textContent = "Copy";
           copyBtn.onclick = () => navigator.clipboard?.writeText(code).catch(() => {});
-
           const previewBtn = document.createElement("button");
           previewBtn.type = "button";
           previewBtn.textContent = "Preview";
           previewBtn.onclick = () => openPreview(code, lang, `Preview (${lang || "html"})`);
-
           actions.append(copyBtn, previewBtn);
           bar.appendChild(actions);
-
           const pre = document.createElement("pre");
           pre.textContent = code.trimEnd();
-
           card.append(bar, pre);
           container.appendChild(card);
         }
@@ -427,210 +377,135 @@
       if (isBot) {
         const label = document.createElement("div");
         label.className = "bot-label";
-        label.textContent = "ZAMLOD";
+        const span = document.createElement("span");
+        span.textContent = "ZAMLOD";
+        const copyReplyBtn = document.createElement("button");
+        copyReplyBtn.type = "button";
+        copyReplyBtn.className = "mini-btn";
+        copyReplyBtn.textContent = "Copy";
+        copyReplyBtn.onclick = () => navigator.clipboard?.writeText(text).catch(() => {});
+        label.append(span, copyReplyBtn);
         div.appendChild(label);
         const body = document.createElement("div");
         renderBotContent(body, text);
         div.appendChild(body);
         messagesEl.appendChild(div);
         messagesEl.scrollTop = messagesEl.scrollHeight;
-        return { el: body, isBot: true };
+        return { el: body, setCopyText: (t) => { copyReplyBtn.onclick = () => navigator.clipboard?.writeText(t).catch(() => {}); } };
       }
       div.textContent = text;
       messagesEl.appendChild(div);
       messagesEl.scrollTop = messagesEl.scrollHeight;
-      return { el: div, isBot: false };
+      return { el: div };
+    }
+
+    function redrawThread() {
+      messagesEl.innerHTML = "";
+      const s = currentSession();
+      const greeting = profile?.name
+        ? `Ready, ${profile.name}. Ask questions, attach files, export chats, or open Code Lab.`
+        : "Ready inside Zamlod. Ask questions, attach files, export chats, or open Code Lab.";
+      addMsg("bot", greeting, true);
+      for (const turn of s?.history || []) {
+        const txt = turn.parts?.map((p) => p.text || "").join("\n") || "";
+        addMsg(turn.role === "user" ? "user" : "bot", txt, turn.role !== "user");
+      }
     }
 
     function getClientContext() {
       const now = new Date();
       return {
         localDateTime: now.toLocaleString("en-KE", {
-          weekday: "long",
-          year: "numeric",
-          month: "long",
-          day: "numeric",
-          hour: "2-digit",
-          minute: "2-digit",
-          hour12: true
+          weekday: "long", year: "numeric", month: "long", day: "numeric",
+          hour: "2-digit", minute: "2-digit", hour12: true
         }),
         timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC"
       };
     }
 
-    function formatErr(err) {
-      if (!err) return "Unknown error";
-      if (typeof err === "string") return err;
-      return err.message || err.error || JSON.stringify(err);
-    }
-
-    async function postWithTimeout(url, headers, payload, timeoutMs = 45000) {
+    async function postWithTimeout(url, headers, payload, timeoutMs = 30000) {
       const capHttp = window.Capacitor?.Plugins?.CapacitorHttp;
-
-      const raceTimeout = (promise) =>
-        Promise.race([
-          promise,
-          new Promise((_, reject) =>
-            setTimeout(() => reject(new Error(`Request timed out after ${timeoutMs / 1000}s`)), timeoutMs)
-          )
-        ]);
-
+      const race = (p) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error(`Timed out after ${timeoutMs / 1000}s`)), timeoutMs))]);
       if (capHttp) {
-        const nativeRes = await raceTimeout(
-          capHttp.post({
-            url,
-            headers,
-            data: payload,
-            connectTimeout: timeoutMs,
-            readTimeout: timeoutMs
-          })
-        );
-        let data = nativeRes.data;
-        if (typeof data === "string") {
-          try {
-            data = JSON.parse(data);
-          } catch {
-            data = { error: data };
-          }
-        }
-        return { status: nativeRes.status, data };
-      }
-
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), timeoutMs);
-      try {
-        const res = await fetch(url, {
-          method: "POST",
-          headers,
-          body: JSON.stringify(payload),
-          signal: controller.signal
-        });
-        const raw = await res.text();
-        let data = {};
-        if (raw) {
-          try {
-            data = JSON.parse(raw);
-          } catch {
-            data = { error: raw };
-          }
-        }
+        const res = await race(capHttp.post({ url, headers, data: payload, connectTimeout: timeoutMs, readTimeout: timeoutMs }));
+        const data = typeof res.data === "string" ? JSON.parse(res.data || "{}") : res.data;
         return { status: res.status, data };
-      } finally {
-        clearTimeout(timer);
       }
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+      try {
+        const res = await fetch(url, { method: "POST", headers, body: JSON.stringify(payload), signal: ctrl.signal });
+        const raw = await res.text();
+        return { status: res.status, data: raw ? JSON.parse(raw) : {} };
+      } finally { clearTimeout(timer); }
     }
 
-    async function generateMediaFlow(prompt, kind, aspectRatio, replyTarget) {
-      const headers = { "Content-Type": "application/json", "Accept": "application/json" };
-
-      if (kind === "image") {
-        replyTarget.el.textContent = "Generating high-resolution image...";
-        const { status, data } = await postWithTimeout(
-          MEDIA_API_URL,
-          headers,
-          { mode: "image", prompt, aspectRatio },
-          45000
-        );
-        if (status < 200 || status >= 300) {
-          throw new Error(formatErr(data?.error || data));
-        }
-        renderGeneratedMedia(replyTarget.el, {
-          kind: "image",
-          mimeType: data.mimeType,
-          base64: data.base64,
-          prompt
-        });
-        return;
+    attachBtn.addEventListener("click", () => fileInput.click());
+    fileInput.addEventListener("change", async () => {
+      for (const file of Array.from(fileInput.files || [])) {
+        const content = await file.text();
+        attachments.push({ name: file.name, content });
       }
+      fileInput.value = "";
+      renderAttachments();
+    });
 
-      replyTarget.el.textContent = "Starting video render...";
-      const startRes = await postWithTimeout(
-        MEDIA_API_URL,
-        headers,
-        { mode: "video", prompt, aspectRatio },
-        30000
-      );
-      if (startRes.status < 200 || startRes.status >= 300) {
-        throw new Error(formatErr(startRes.data?.error || startRes.data));
-      }
+    sessionSelect.addEventListener("change", () => {
+      activeSessionId = sessionSelect.value;
+      redrawThread();
+    });
+    newChatBtn.addEventListener("click", () => {
+      createSession("Chat " + (sessions.length + 1));
+      redrawThread();
+    });
 
-      const operationName = startRes.data?.operationName;
-      if (!operationName) throw new Error("Missing video operation ID.");
-
-      for (let attempt = 1; attempt <= 30; attempt++) {
-        await new Promise((r) => setTimeout(r, 5000));
-        replyTarget.el.textContent = `Rendering video (${attempt * 5}s)...`;
-
-        const pollRes = await postWithTimeout(
-          MEDIA_API_URL,
-          headers,
-          { mode: "video", operationName },
-          45000
-        );
-        if (pollRes.status < 200 || pollRes.status >= 300) {
-          throw new Error(formatErr(pollRes.data?.error || pollRes.data));
-        }
-        if (pollRes.data?.status === "done") {
-          renderGeneratedMedia(replyTarget.el, {
-            kind: "video",
-            mimeType: pollRes.data.mimeType,
-            base64: pollRes.data.base64,
-            prompt
-          });
-          return;
-        }
-      }
-
-      throw new Error("Video render took too long. Try a shorter, simpler scene.");
-    }
+    exportBtn.addEventListener("click", () => {
+      const s = currentSession();
+      const blob = new Blob([JSON.stringify(s, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${(s?.title || "zamlod-chat").replace(/\W+/g, "-").toLowerCase()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
 
     saveAuthBtn.addEventListener("click", () => {
       const name = nameInput.value.trim();
       if (!name) return;
       saveProfile({ name, code: codeInput.value.trim() });
       authModal.classList.remove("open");
+      redrawThread();
     });
-
     signOutBtn.addEventListener("click", () => {
       localStorage.removeItem(PROFILE_KEY);
       profile = null;
-      history = [];
       syncAuthUI();
       openAuthModal(true);
     });
-
     profileBtn.addEventListener("click", () => openAuthModal(false));
     closeAuthBtn.addEventListener("click", () => authModal.classList.remove("open"));
 
     labBtn.addEventListener("click", () => {
-      openPreview(
-        `<!doctype html><html><body style="font-family:sans-serif;background:#0f172a;color:#f8fafc;padding:24px;"><h2>Zamlod Code Lab</h2><p>Edit code and hit Run.</p></body></html>`,
-        "html",
-        "Zamlod Code Lab"
-      );
+      openPreview("<!doctype html><html><body style='font-family:sans-serif;background:#0f172a;color:#f8fafc;padding:24px;'><h2>Zamlod Code Lab</h2><script>console.log('Preview booted');</script></body></html>", "html", "Zamlod Code Lab");
       previewEditor.style.display = "block";
       toggleEditorBtn.textContent = "Hide Code";
     });
-
     toggleEditorBtn.addEventListener("click", () => {
       const hidden = previewEditor.style.display === "none";
       previewEditor.style.display = hidden ? "block" : "none";
       toggleEditorBtn.textContent = hidden ? "Hide Code" : "Edit Code";
     });
-
     runPreviewBtn.addEventListener("click", () => {
+      previewConsole.textContent = "Console ready...";
       previewFrame.srcdoc = buildPreviewHtml(previewEditor.value, previewEditor.dataset.lang || "html");
     });
-
     closePreviewBtn.addEventListener("click", () => previewModal.classList.remove("open"));
 
     clearBtn.addEventListener("click", () => {
-      history = [];
-      messagesEl.innerHTML = "";
-      const greeting = profile?.name
-        ? `Ready, ${profile.name}. Switch between Chat, Image, or Video below.`
-        : "Ready inside Zamlod. Switch between Chat, Image, or Video below.";
-      addMsg("bot", greeting, true);
+      const s = currentSession();
+      if (s) { s.history = []; saveSessions(); }
+      redrawThread();
     });
 
     formEl.addEventListener("submit", async (e) => {
@@ -638,44 +513,46 @@
       const text = inputEl.value.trim();
       if (!text) return;
 
+      const s = currentSession();
+      if (s && s.history.length === 0) {
+        s.title = text.slice(0, 28);
+        renderSessionSelect();
+      }
+
       inputEl.value = "";
       sendBtn.disabled = true;
 
-      const prefix = activeMode === "image" ? "[Image] " : activeMode === "video" ? "[Video] " : "";
-      addMsg("user", prefix + text, false);
+      const labelText = attachments.length ? `${text}\n[${attachments.map((a) => a.name).join(", ")}]` : text;
+      addMsg("user", labelText, false);
+      s.history.push({ role: "user", parts: [{ text }] });
+      saveSessions();
 
       const replyTarget = addMsg("bot", "Thinking...", true);
 
       try {
-        if (activeMode === "image" || activeMode === "video") {
-          await generateMediaFlow(text, activeMode, aspectSelect.value, replyTarget);
-        } else {
-          history.push({ role: "user", parts: [{ text }] });
-          const payload = {
-            contents: history,
+        const { status, data } = await postWithTimeout(
+          CHAT_API_URL,
+          { "Content-Type": "application/json", "Accept": "application/json" },
+          {
+            contents: s.history,
             systemInstruction: personaEl.value,
             clientContext: getClientContext(),
-            userProfile: profile ? { name: profile.name, accessCode: profile.code || "" } : null
-          };
-
-          const { status, data } = await postWithTimeout(
-            CHAT_API_URL,
-            { "Content-Type": "application/json", "Accept": "application/json" },
-            payload,
-            25000
-          );
-
-          if (status < 200 || status >= 300) {
-            throw new Error(formatErr(data?.error || data) || ("HTTP " + status));
+            userProfile: profile ? { name: profile.name } : null,
+            attachments,
+            model: modelSelect.value
           }
-
-          const reply = data?.text || "";
-          replyTarget.el.innerHTML = "";
-          renderBotContent(replyTarget.el, reply);
-          history.push({ role: "model", parts: [{ text: reply }] });
-        }
+        );
+        if (status < 200 || status >= 300) throw new Error(data?.error || ("HTTP " + status));
+        const reply = data?.text || "";
+        replyTarget.el.innerHTML = "";
+        renderBotContent(replyTarget.el, reply);
+        replyTarget.setCopyText?.(reply);
+        s.history.push({ role: "model", parts: [{ text: reply }] });
+        saveSessions();
+        attachments = [];
+        renderAttachments();
       } catch (err) {
-        replyTarget.el.textContent = "Error: " + formatErr(err);
+        replyTarget.el.textContent = "Error: " + (err?.message || String(err));
       } finally {
         sendBtn.disabled = false;
         messagesEl.scrollTop = messagesEl.scrollHeight;
@@ -683,7 +560,8 @@
     });
 
     syncAuthUI();
-    clearBtn.click();
+    renderSessionSelect();
+    redrawThread();
     if (!profile?.name) openAuthModal(true);
   </script>
 </body>
