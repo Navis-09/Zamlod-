@@ -204,7 +204,9 @@
         bootEl.textContent = "Script error: " + msg;
       }
       window.addEventListener("error", (e) => showBootError(e.message || "Unknown runtime error"));
-      window.addEventListener("unhandledrejection", (e) => showBootError(e.reason?.message || String(e.reason)));
+      window.addEventListener("unhandledrejection", (e) =>
+        showBootError((e.reason && e.reason.message) || String(e.reason))
+      );
 
       const CHAT_API_URL = "https://zamlod.vercel.app/api/chat";
       const PROFILE_KEY = "zamlod_user_profile_v1";
@@ -267,20 +269,27 @@
       let attachments = [];
 
       function createSession(title = "New Chat") {
-        const s = { id: "s_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6), title, history: [] };
+        const s = {
+          id: "s_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+          title,
+          history: []
+        };
         sessions.unshift(s);
         activeSessionId = s.id;
         saveSessions();
         renderSessionSelect();
         return s;
       }
+
       function currentSession() {
         let s = sessions.find((item) => item.id === activeSessionId);
         if (!s) s = sessions[0] || createSession("Main Thread");
         activeSessionId = s.id;
         return s;
       }
+
       function renderSessionSelect() {
+        if (!sessionSelect) return;
         sessionSelect.innerHTML = "";
         for (const s of sessions) {
           const opt = document.createElement("option");
@@ -318,7 +327,10 @@
           x.type = "button";
           x.textContent = "×";
           x.className = "mini-btn";
-          x.onclick = () => { attachments.splice(idx, 1); renderAttachments(); };
+          x.onclick = () => {
+            attachments.splice(idx, 1);
+            renderAttachments();
+          };
           chip.appendChild(x);
           attachmentsBar.appendChild(chip);
         });
@@ -455,37 +467,53 @@
       }
 
       async function postWithTimeout(url, headers, payload, timeoutMs) {
-        const ms = timeoutMs || 30000;
-        const capHttp = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.CapacitorHttp;
-        const race = (p) => Promise.race([
-          p,
-          new Promise((_, rej) => setTimeout(() => rej(new Error("Timed out after " + ms / 1000 + "s")), ms))
-        ]);
+        const ms = timeoutMs || 25000;
+        const mergedHeaders = Object.assign(
+          { "Content-Type": "application/json", "Accept": "application/json" },
+          headers || {}
+        );
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), ms);
 
-        if (capHttp) {
-          const res = await race(capHttp.post({ url, headers, data: payload, connectTimeout: ms, readTimeout: ms }));
-          let data = res.data;
-          if (typeof data === "string") {
-            try { data = JSON.parse(data || "{}"); } catch { data = { error: data }; }
-          }
-          return { status: res.status, data: data || {} };
-        }
-
-        const ctrl = new AbortController();
-        const timer = setTimeout(() => ctrl.abort(), ms);
         try {
           const res = await fetch(url, {
             method: "POST",
-            headers,
+            headers: mergedHeaders,
             body: JSON.stringify(payload),
-            signal: ctrl.signal
+            signal: controller.signal
           });
           const raw = await res.text();
           let data = {};
           if (raw) {
-            try { data = JSON.parse(raw); } catch { data = { error: raw }; }
+            try { data = JSON.parse(raw); } catch { data = { error: raw.slice(0, 300) }; }
           }
           return { status: res.status, data };
+        } catch (fetchErr) {
+          const capHttp = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.CapacitorHttp;
+          if (!capHttp) {
+            throw new Error(
+              fetchErr && fetchErr.name === "AbortError"
+                ? "fetch timed out after " + ms / 1000 + "s"
+                : (fetchErr && fetchErr.message) || String(fetchErr)
+            );
+          }
+          const nativeRes = await Promise.race([
+            capHttp.post({
+              url,
+              headers: mergedHeaders,
+              data: payload,
+              connectTimeout: 10000,
+              readTimeout: ms
+            }),
+            new Promise((_, rej) =>
+              setTimeout(() => rej(new Error("CapacitorHttp timed out after " + ms / 1000 + "s")), ms)
+            )
+          ]);
+          let data = nativeRes.data;
+          if (typeof data === "string") {
+            try { data = JSON.parse(data || "{}"); } catch { data = { error: data.slice(0, 300) }; }
+          }
+          return { status: nativeRes.status, data: data || {} };
         } finally {
           clearTimeout(timer);
         }
@@ -588,6 +616,7 @@
         const replyTarget = addMsg("bot", "Thinking...", true);
 
         try {
+          const selectedModel = modelSelect ? modelSelect.value : undefined;
           const { status, data } = await postWithTimeout(
             CHAT_API_URL,
             { "Content-Type": "application/json", "Accept": "application/json" },
@@ -597,36 +626,5 @@
               clientContext: getClientContext(),
               userProfile: profile ? { name: profile.name } : null,
               attachments,
-              model: modelSelect.value
+              model: selectedModel
             },
-            30000
-          );
-          if (status < 200 || status >= 300) {
-            throw new Error((data && data.error) || ("HTTP " + status));
-          }
-          const reply = (data && data.text) || "";
-          replyTarget.el.innerHTML = "";
-          renderBotContent(replyTarget.el, reply);
-          replyTarget.setCopyText(reply);
-          s.history.push({ role: "model", parts: [{ text: reply }] });
-          saveSessions();
-          attachments = [];
-          renderAttachments();
-        } catch (err) {
-          replyTarget.el.textContent = "Error: " + ((err && err.message) || String(err));
-        } finally {
-          sendBtn.disabled = false;
-          messagesEl.scrollTop = messagesEl.scrollHeight;
-        }
-      });
-
-      if (sessions.length === 0) createSession("Main Thread");
-      activeSessionId = sessions[0].id;
-      syncAuthUI();
-      renderSessionSelect();
-      redrawThread();
-      if (!profile || !profile.name) openAuthModal(true);
-    })();
-  </script>
-</body>
-</html>
